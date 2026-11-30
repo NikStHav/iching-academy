@@ -257,3 +257,24 @@ button.coin { cursor: pointer; font: inherit; font-size: 12px; font-weight: 700;
 .benefits li { padding: 10px 0 10px 30px; border-bottom: 1px solid var(--line); position: relative; }
 .benefits li::before { content: '✦'; color: var(--gold); position: absolute; left: 4px; top: 10px; }
 .benefits span { display: block; font-size: 13px; color: var(--muted); }
+
+/* Feng shui & Plum Blossom */
+.fs-icon { flex: 0 0 52px; height: 52px; border-radius: 12px; background: var(--surface-2); display: grid; place-items: center; font: 24px var(--serif); color: var(--accent); }
+.compass { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0; }
+.compass .cg { background: var(--surface-2); border-radius: 10px; padding: 8px 4px; min-height: 84px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-align: center; line-height: 1.25; cursor: pointer; }
+.compass .cg.centre { background: color-mix(in srgb, var(--gold) 18%, var(--surface-2)); }
+.compass .cg svg.fig { width: 24px; }
+.compass.map .cg b { font-size: 13px; }
+.compass .ls-n { font-size: 24px; font-family: var(--serif); color: var(--accent); }
+.compass .ls-n.missing { color: var(--line); }
+.compass.birth .ls-n { font-size: 18px; letter-spacing: 1px; }
+.compass .good, .mansion.good b, tr.good td:last-child { color: var(--ok); }
+.compass .bad, .mansion.bad b, tr.bad td:last-child { color: var(--bad); }
+.kua-head { display: flex; align-items: center; gap: 16px; }
+.kua-n { font-size: 52px; font-weight: 700; color: var(--accent); line-height: 1; }
+.mansion { padding: 8px 0; border-top: 1px solid var(--line); }
+.mansion .small { display: block; color: var(--muted); }
+.plum-steps { background: var(--surface-2); border-radius: 10px; padding: 8px 12px; margin-bottom: 10px; line-height: 1.8; }
+.plum-card { border-color: color-mix(in srgb, #d86a8a 45%, var(--line)); }
+.seg-wrap { flex-wrap: wrap; }
+.mansions td, .mansions th { padding: 5px 3px; }

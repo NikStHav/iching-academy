@@ -19,8 +19,10 @@ export function validateBackup(obj) {
 export function mergeBackup(state, backup) {
   const ids = new Set(state.readings.map((r) => r.id));
   const incoming = backup.readings.filter((r) => !ids.has(r.id)).map((r) => ({ id: r.id, created: r.created, values: r.values,
-    method: ['coins', 'yarrow', 'manual', 'self-coins', 'self-yarrow', 'self-marbles'].includes(r.method) ? r.method : 'coins',
-    question: String(r.question || '').slice(0, 300), notes: String(r.notes || '').slice(0, 5000) }));
+    method: ['coins', 'yarrow', 'manual', 'self-coins', 'self-yarrow', 'self-marbles', 'plum-time', 'plum-numbers'].includes(r.method) ? r.method : 'coins',
+    question: String(r.question || '').slice(0, 300), notes: String(r.notes || '').slice(0, 5000),
+    ...(r.plum && ['upper', 'lower'].every((k) => typeof r.plum[k] === 'string') && Number.isInteger(r.plum.moving)
+      ? { plum: { kind: r.plum.kind === 'time' ? 'time' : 'numbers', upper: r.plum.upper, lower: r.plum.lower, moving: r.plum.moving, inputs: r.plum.inputs || {} } } : {}) }));
   const readings = [...state.readings, ...incoming].sort((a, b) => b.created - a.created);
   const best = { ...state.best };
   for (const [k, v] of Object.entries(backup.best || {})) if (typeof v === 'number') best[k] = Math.max(best[k] || 0, v);

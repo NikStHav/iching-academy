@@ -314,5 +314,84 @@ export const LESSONS = [
       { q: 'What do the changing lines point to?', opts: ['The past only', 'The specific part of the situation that is moving', 'Mistakes in the cast', 'Nothing important'], a: 1, ex: 'Changing lines show where the situation is in motion.' },
       { q: 'Why keep a journal of readings?', opts: ['The app requires it', 'The meaning often becomes clear later', 'To share with others', 'To repeat the reading'], a: 1, ex: 'Looking back helps you learn how the texts speak to your life.' },
     ] },
+
+  { id: 'loshu', level: 'I Ching in everyday life', zh: '洛書', title: 'The Lo Shu square and the trigrams', summary: 'A magic square of nine numbers behind feng shui and the Later Heaven Bagua',
+    body: `<p>According to legend, a turtle rose from the river Luo with a pattern of dots on its shell – the <b>Lo Shu</b> (洛書, “Luo River writing”). It is a square of the numbers 1 to 9 in which <b>every row, column and diagonal adds up to 15</b>:</p>
+<div data-diagram="loshu"></div>
+<p>The Lo Shu fits the <b>Later Heaven</b> arrangement of the trigrams exactly (lesson 7): 1 is Water ☵ in the North, 9 is Fire ☲ in the South, 3 is Thunder ☳ in the East, 7 is Lake ☱ in the West – and 5 sits in the centre, belonging to no trigram. Opposite numbers always add up to 10 (1 + 9, 2 + 8, 3 + 7, 4 + 6).</p>
+<h3>Why it matters</h3>
+<ul><li>In <b>feng shui</b> each Lo Shu number is a direction and an area of the home – the basis of the Bagua map (lesson 20).</li>
+<li>Your personal <b>Kua number</b> (next lesson) is a Lo Shu number, and so it is a trigram and a direction.</li>
+<li>The square links three systems you already know: numbers, trigrams and the compass.</li></ul>
+<p class="note">Many people also place the digits of their birth date in the Lo Shu square – a modern numerology practice. You find it in the Feng shui tools, marked as such.</p>
+<p><a class="btn secondary block" href="#/fengshui/loshu">Open the Lo Shu tools</a></p>`,
+    quiz: [
+      { q: 'What do the rows, columns and diagonals of the Lo Shu add up to?', opts: ['9', '10', '15', '45'], a: 2, ex: 'Every line of the square adds up to 15.' },
+      { q: 'Which trigram belongs to the number 9 (South)?', opts: ['Water ☵', 'Fire ☲', 'Heaven ☰', 'Lake ☱'], a: 1, ex: 'In the Later Heaven arrangement Fire is in the South.' },
+      { q: 'Which number is in the centre?', opts: ['1', '5', '9', 'None'], a: 1, ex: '5 is the centre and belongs to no trigram.' },
+    ] },
+
+  { id: 'kua', level: 'I Ching in everyday life', zh: '命卦', title: 'Your Kua number and the Eight Mansions', summary: 'Your personal trigram and your four good directions',
+    body: `<p>The <b>Eight Mansions</b> school of feng shui (八宅) gives every person a <b>Kua number</b> (命卦, “life trigram”) from the year of birth. It is a Lo Shu number and therefore a trigram – your personal trigram.</p>
+<h3>How it is calculated</h3>
+<ol class="how-to"><li><b>Find the right year.</b> The Chinese solar year begins at <b>Li Chun</b> (立春, about 4 February). If you were born in January or before Li Chun in February, use the previous year.</li>
+<li><b>Add up the digits</b> of the year until one digit remains: 1985 → 1 + 9 + 8 + 5 = 23 → 2 + 3 = 5.</li>
+<li><b>Apply the traditional formula:</b> men 11 − that digit, women that digit + 4, reduced to one digit again. For 1985: men 11 − 5 = 6, women 5 + 4 = 9.</li>
+<li><b>Kua 5 does not exist</b> because 5 has no trigram: it becomes 2 for men and 8 for women.</li></ol>
+<p class="note">The classical formula uses birth sex. Some modern teachers let people choose; the app offers both options and shows the result for each.</p>
+<h3>East and West group</h3>
+<p>Kua 1, 3, 4 and 9 (Water, Thunder, Wind, Fire) form the <b>East group</b>; Kua 2, 6, 7 and 8 (Earth, Heaven, Lake, Mountain) the <b>West group</b>. The directions of your own group are your favourable ones.</p>
+<h3>Found by changing lines</h3>
+<p>The eight directions come straight from the trigrams. Start with your own trigram and change one line at a time – top, middle, bottom, middle, top, middle, bottom. Each new trigram gives the next “mansion”:</p>
+<div data-diagram="mansions"></div>
+<ul><li><b>生氣 Sheng Qi</b> – success and vitality (desk, front door)</li><li><b>天醫 Tian Yi</b> – health (head of the bed)</li><li><b>延年 Yan Nian</b> – relationships</li><li><b>伏位 Fu Wei</b> – personal growth, calm</li></ul>
+<p>The other four – Huo Hai, Wu Gui, Liu Sha and Jue Ming – are the difficult directions, best used for storage, bathrooms or corridors.</p>
+<p><a class="btn secondary block" href="#/fengshui/kua">Calculate your Kua number</a></p>`,
+    quiz: [
+      { q: 'When does the Chinese solar year begin?', opts: ['1 January', 'At Chinese New Year', 'At Li Chun, about 4 February', 'At the winter solstice'], a: 2, ex: 'The Kua number uses the solar year, which starts at Li Chun.' },
+      { q: 'A man born in 1985: what is his Kua number?', opts: ['5', '6', '9', '2'], a: 1, ex: '1+9+8+5 = 23 → 5; 11 − 5 = 6.' },
+      { q: 'Which Kua numbers form the East group?', opts: ['1, 3, 4, 9', '2, 6, 7, 8', '1, 2, 3, 4', 'odd numbers'], a: 0, ex: 'Water, Thunder, Wind and Fire: 1, 3, 4, 9.' },
+    ] },
+
+  { id: 'baguamap', level: 'I Ching in everyday life', zh: '八卦圖', title: 'The Bagua map of your home', summary: 'Nine areas of life, laid over a room or a flat',
+    body: `<p>Feng shui lays the Lo Shu square over a home or a single room and gives each of the nine areas a trigram, a phase and an area of life:</p>
+<div data-diagram="bagua-map"></div>
+<h3>How to use it</h3>
+<ol class="how-to"><li><b>Find the directions.</b> Stand in the middle of your home with a compass (your phone has one) and note where North is.</li>
+<li><b>Divide the floor plan</b> into a 3 × 3 grid and match the squares to the directions.</li>
+<li><b>Look at each area:</b> is it tidy, bright and cared for? Clutter, broken things or a dark corner in an area are traditionally linked with blocked energy in that part of life.</li>
+<li><b>Strengthen an area</b> with its phase and colours – plants for Wood, light and red for Fire, ceramics and earth tones for Earth, metal and white for Metal, water and dark blue for Water.</li></ol>
+<h3>Two schools</h3>
+<p>This app uses the <b>compass method</b> of classical feng shui. A modern Western variant (the “BTB” method) ignores the compass and always places the entrance along the bottom edge of the map. Both are in use – choose one and stay with it.</p>
+<p class="tip">Combine the map with your Kua number: the app marks your four good directions on the map, so you can see, for example, which corner suits your desk.</p>
+<p class="note">Feng shui is a cultural tradition. Use it to look at your home with fresh, caring eyes – it does not replace safety, health or building advice.</p>
+<p><a class="btn secondary block" href="#/fengshui/map">Open the Bagua map</a></p>`,
+    quiz: [
+      { q: 'Which area belongs to the North (Water ☵)?', opts: ['Fame', 'Career & life path', 'Love', 'Family'], a: 1, ex: 'North, Water: career and the path of life.' },
+      { q: 'How do you strengthen a Wood area?', opts: ['With candles', 'With healthy plants and green', 'With metal objects', 'With mirrors only'], a: 1, ex: 'Wood is strengthened with plants and the colour green.' },
+      { q: 'What does the compass method use to place the map?', opts: ['The front door', 'The real compass directions', 'The largest room', 'The window'], a: 1, ex: 'The compass method uses the actual directions; the BTB method uses the entrance.' },
+    ] },
+
+  { id: 'plum', level: 'I Ching in everyday life', zh: '梅花易數', title: 'Plum Blossom numerology', summary: 'Casting a hexagram from numbers and the moment – after Shao Yong',
+    body: `<p><b>Plum Blossom numerology</b> (梅花易數, <i>Méihuā Yìshù</i>) is traditionally attributed to the philosopher <b>Shao Yong</b> (1011–1077). The story goes that he saw two sparrows fighting on a plum tree and cast a hexagram from the date and hour – no coins, no stalks. Numbers that arise in the moment become the hexagram.</p>
+<h3>The trigram numbers</h3>
+<p>Plum Blossom numbers the trigrams in the <b>Earlier Heaven</b> order: 1 Heaven ☰, 2 Lake ☱, 3 Fire ☲, 4 Thunder ☳, 5 Wind ☴, 6 Water ☵, 7 Mountain ☶, 8 Earth ☷.</p>
+<h3>The number method</h3>
+<ol class="how-to"><li>Take two numbers – the first two that come to mind, or numbers you meet in the situation.</li>
+<li>The <b>first number</b> divided by 8: the remainder is the <b>upper trigram</b> (a remainder of 0 counts as 8).</li>
+<li>The <b>second number</b> divided by 8: the remainder is the <b>lower trigram</b>.</li>
+<li>Both numbers added and divided by 6: the remainder is the <b>one moving line</b> (0 counts as 6).</li></ol>
+<div data-diagram="plum-demo"></div>
+<h3>The time method</h3>
+<p>Shao Yong’s own method uses the <b>Chinese lunar date</b>: the number of the year’s earthly branch (Rat 1 … Pig 12) plus the lunar month plus the lunar day gives the upper trigram; adding the number of the double hour (子 1 … 亥 12) gives the lower trigram and the moving line. The app calculates the lunar date for you.</p>
+<h3>Body and Use</h3>
+<p>A Plum Blossom cast always has <b>exactly one moving line</b>. The trigram <i>without</i> it is the <b>Body</b> (體) – you; the trigram <i>with</i> it is the <b>Use</b> (用) – the matter you asked about. Their five phases give a quick first judgment: if the matter nourishes you, things tend to go well; if it presses on you (overcomes your phase), be careful.</p>
+<p class="tip">In the classic example, Shao Yong’s cast was 49 Revolution with the first line moving: Lake (Metal) is the Body, Fire is the Use – Fire overcomes Metal, a warning. Read the moving line as usual and the relating hexagram, 31 Influence, for the outcome.</p>
+<div class="row"><a class="btn secondary" href="#/cast/plum-time">🌸 This moment</a><a class="btn secondary" href="#/cast/plum-numbers">🌸 Two numbers</a></div>`,
+    quiz: [
+      { q: 'Which order does Plum Blossom use to number the trigrams?', opts: ['King Wen order', 'Earlier Heaven order', 'Lo Shu numbers', 'Alphabetical'], a: 1, ex: '1 Heaven, 2 Lake, 3 Fire, 4 Thunder, 5 Wind, 6 Water, 7 Mountain, 8 Earth.' },
+      { q: 'Your first number is 11. Which is the upper trigram?', opts: ['Heaven', 'Lake', 'Fire', 'Earth'], a: 2, ex: '11 ÷ 8 leaves 3 → Fire.' },
+      { q: 'What is the Body (體) in a Plum Blossom reading?', opts: ['The trigram with the moving line', 'The trigram without the moving line – you', 'The nuclear hexagram', 'The upper trigram always'], a: 1, ex: 'The Body is the trigram without the moving line; the Use is the matter.' },
+    ] },
 ];
 export const LEVELS = [...new Set(LESSONS.map((l) => l.level))];

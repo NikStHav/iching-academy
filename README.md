@@ -5,12 +5,13 @@ An offline app for Android and iPhone for learning the **I Ching (易經, Book o
 
 ## Features
 
-- **Learn**: 17 lessons with interactive pictures and a short quiz each, from the basics to deeper reading:
+- **Learn**: 21 lessons with interactive pictures and a short quiz each, from the basics to deeper reading:
   what the I Ching is, how to ask a good question (five principles and the reasoning behind them), casting your
   first hexagram by hand, yin and yang lines, the eight trigrams, the trigram family and the Earlier/Later Heaven
   arrangements, building hexagrams, the King Wen sequence and its pairs, Judgment and Image, the six line positions,
   casting with coins, the yarrow-stalk method, changing lines and the relating hexagram, nuclear/inverse/opposite
-  hexagrams, the twelve sovereign hexagrams, and a step-by-step reading method.
+  hexagrams, the twelve sovereign hexagrams, a step-by-step reading method, and "I Ching in everyday life": the
+  Lo Shu square, the Kua number and Eight Mansions, the Bagua map of the home, and Plum Blossom numerology.
 - **Cast**: three coins (animated), yarrow stalks (a real simulation of the 49-stalk method, round by round) or
   "enter my own" for people who cast with physical coins or stalks. An optional question is saved with the reading.
 - **Reading**: primary and relating hexagram with the changing lines marked, the main text picked with
@@ -19,6 +20,12 @@ An offline app for Android and iPhone for learning the **I Ching (易經, Book o
   Each hexagram page has its keywords, a one-line summary, Judgment, Image, the six lines (tap one for its position:
   correct place, centre, correspondence) and its related hexagrams (pair partner, inverse, opposite, nuclear).
 - **Quiz**: endless, generated questions in 5 categories plus a mixed mode, with best scores.
+- **Feng shui & numbers** (Premium): Kua number from the date of birth (solar year from Li Chun, calculated
+  astronomically) with East/West group and the eight directions, derived by changing the lines of your trigram; the
+  Bagua map of the home (compass method, South or North at top) with your good directions marked; the Lo Shu square
+  and the Lo Shu birth grid (marked as a modern numerology practice).
+- **Plum Blossom** (Premium): cast from this moment (Chinese lunar date and double hour, Shao Yong's time method) or
+  from two numbers, with the Body/Use five-phase judgment on the reading.
 - **Journal**: every reading with its question, date and your notes.
 - **Hexagram of the day** on the Learn screen (the same for everyone on a given day – a study prompt, not a reading).
 - **Backup**: export/import readings and progress as a JSON file (Settings).
@@ -26,7 +33,7 @@ An offline app for Android and iPhone for learning the **I Ching (易經, Book o
 - **Premium** (one-time in-app purchase, product ID `iching_premium`, about €4.99; set in `www/js/premium.js`):
   - **Free:** lessons 1–7, casting with every method, the summary, Judgment and main line of every reading,
     all 64 hexagrams with name, trigrams, summary and Judgment, the Trigrams and Names quizzes, a journal of 10 readings.
-  - **Premium:** lessons 8–17, the full reading (Image, all changing lines, relating and nuclear hexagram), the
+  - **Premium:** lessons 8–21, feng shui & numbers, Plum Blossom, the full reading (Image, all changing lines, relating and nuclear hexagram), the
     Image, line texts and related hexagrams of all 64 hexagrams, all quiz categories, an unlimited journal and backup.
   - StoreKit 2 / Google Play Billing via `@capgo/native-purchases`, no server. The CI debug APK has Premium unlocked
     (`TEST_BUILD`); in a desktop browser "Unlock Premium" simulates the purchase (reset with `localStorage.clear()`).
@@ -55,6 +62,9 @@ www/js/lessons.js    course content and lesson quizzes
 www/js/quiz.js       quiz question generators
 www/js/figures.js    SVG drawings of lines, trigrams and hexagrams
 www/js/diagrams.js   interactive lesson pictures (Bagua circles, builder, coins, …)
+www/js/fengshui.js   Kua number, Eight Mansions, Lo Shu, Bagua map areas, Lo Shu birth grid
+www/js/plum.js       Plum Blossom (time and number methods, Body/Use)
+www/js/astro.js      sun position, solar terms, new moons and lunar date (from BaZi Academy)
 www/js/backup.js     export/import
 www/js/app.js        UI and router
 test/                node:test unit tests + a Playwright smoke test of every screen

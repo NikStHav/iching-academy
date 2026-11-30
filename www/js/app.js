@@ -5,7 +5,9 @@ import { TEXTS, lineText } from './texts.js';
 import { LESSONS, LEVELS } from './lessons.js';
 import { CATEGORIES, makeRound } from './quiz.js';
 import { linesSvg, trigramSvg, hexSvg, figHtml } from './figures.js';
-import { renderDiagrams, hintsHtml } from './diagrams.js';
+import { renderDiagrams, hintsHtml, compassGrid, bodyUseHtml } from './diagrams.js';
+import { kuaNumber, mansions, MANSIONS, LO_SHU_TRIGRAM, DIRECTION, DIR_SHORT, BAGUA_AREAS, loShuBirthGrid, NUMBER_THEMES } from './fengshui.js';
+import { plumTime, plumNumbers, BRANCHES as PB, BRANCH_ANIMALS } from './plum.js';
 import { PATTERNS, EXAMPLES } from './question.js';
 import { t, lang, LOCALE } from './i18n.js';
 import { plugin } from './cap.js';
@@ -78,6 +80,7 @@ const rand = randomSource();
 function newId() { return Date.now().toString(36) + Math.floor(rand() * 1e6).toString(36); }
 function saveReading(c) {
   const r = { id: newId(), created: Date.now(), method: c.method, question: c.question.trim().slice(0, 300), values: c.values, notes: '' };
+  if (c.plum) r.plum = c.plum;
   state.readings.unshift(r); save('readings');
   return r.id;
 }
@@ -90,6 +93,8 @@ const METHODS = {
   'self-yarrow': { caster: 'self', name: 'Yarrow stalks', label: 'My own yarrow stalks' },
   'self-marbles': { caster: 'self', name: '16 marbles', label: 'My own marbles' },
   manual: { caster: 'self', name: 'I know the numbers', label: 'My own cast' },
+  'plum-time': { caster: 'plum', name: 'This moment', label: 'Plum Blossom – the moment', premium: true },
+  'plum-numbers': { caster: 'plum', name: 'Two numbers', label: 'Plum Blossom – two numbers', premium: true },
 };
 const METHOD_HELP = {
   coins: 'The app tosses three coins six times. Quick, and the most common method today.',
@@ -98,6 +103,8 @@ const METHOD_HELP = {
   'self-yarrow': 'Work with 50 real stalks (or skewers). The app talks you through the three rounds of each line and checks your counting.',
   'self-marbles': 'Draw from a bag of 16 marbles in four colours – the same odds as the yarrow stalks, in a fraction of the time.',
   manual: 'You already know each line’s value (6, 7, 8 or 9) – for example from a cast written on paper.',
+  'plum-time': 'Shao Yong’s method: the hexagram comes from the lunar date and the double hour of this moment. One moving line, read with Body and Use.',
+  'plum-numbers': 'Take the first two numbers that come to mind – or numbers you meet in the situation. One moving line, read with Body and Use.',
 };
 const YARROW_STEP = ['Hold the 49 stalks. Divide them at random into two heaps, left and right.',
   'Gather the stalks that are left ({s}) and divide them again at random into two heaps.',
@@ -106,8 +113,9 @@ const YARROW_STEP = ['Hold the 49 stalks. Divide them at random into two heaps, 
 function castView() {
   const c = castState;
   const n = c.values.length;
-  const prog = `<div class="cast-build">${c.values.length ? linesSvg(c.values, { w: 150 }) : ''}${Array.from({ length: 6 - n }).map((_, i) => `<div class="ghost-line ${i === 0 ? 'next' : ''}"></div>`).join('')}</div>`;
-  const stepTxt = n < 6 ? `<b>${t('Line {n} of 6', { n: n + 1 })}</b> – ${t(n === 0 ? 'the bottom line; the hexagram is built upwards' : 'goes on top of the lines you already have')}` : '';
+  const plum = c.method.startsWith('plum');
+  const prog = plum ? '' : `<div class="cast-build">${c.values.length ? linesSvg(c.values, { w: 150 }) : ''}${Array.from({ length: 6 - n }).map((_, i) => `<div class="ghost-line ${i === 0 ? 'next' : ''}"></div>`).join('')}</div>`;
+  const stepTxt = plum ? '' : n < 6 ? `<b>${t('Line {n} of 6', { n: n + 1 })}</b> – ${t(n === 0 ? 'the bottom line; the hexagram is built upwards' : 'goes on top of the lines you already have')}` : '';
   const self = METHODS[c.method].caster === 'self';
   let controls = '';
   if (c.method === 'coins') controls = `<div class="coins big" id="coins">${(c.lastCoins || [0, 0, 0]).map((x) => `<span class="coin ${x === 3 ? 'heads' : x === 2 ? 'tails' : ''}">${x === 3 ? t('heads') : x === 2 ? t('tails') : '?'}</span>`).join('')}</div>
@@ -140,6 +148,23 @@ function castView() {
       <button class="btn block" id="y-next" ${y.l && y.r ? '' : 'disabled'}>${y.l && y.r ? t('Set aside {x} stalks', { x: 1 + y.l + y.r }) : t('Enter both remainders')}</button></div>`;
   } else if (c.method === 'self-marbles') controls = `<p class="small center">${t('Draw one marble without looking, note its colour, put it back and shake the bag.')}</p>
       <div class="manual">${[[6, 'the single marble'], [9, 'one of the 3'], [7, 'one of the 5'], [8, 'one of the 7']].map(([v, w]) => `<button class="btn secondary" data-v="${v}">${linesSvg([v], { w: 60, cls: 'inline' })}<span><b>${t(w)}</b><br>${t(LINE_VALUES[v].name)} (${v})</span></button>`).join('')}</div>`;
+  else if (c.method === 'plum-time' || c.method === 'plum-numbers') {
+    const pc = c.method === 'plum-time' ? plumTime(new Date()) : c.nums ? plumNumbers(c.nums[0], c.nums[1]) : null;
+    const T = (k) => TRIGRAM_BY_KEY[k];
+    controls = c.method === 'plum-numbers' && !pc ? `<p class="small center">${t('Let two numbers come to mind – don’t think about them. Or use numbers you meet in the situation.')}</p>
+        <div class="row"><label>${t('First number')}<input type="number" id="pa" min="1" max="9999" inputmode="numeric"></label><label>${t('Second number')}<input type="number" id="pb" min="1" max="9999" inputmode="numeric"></label></div>
+        <button class="btn block" id="p-go" style="margin-top:10px">${t('Build the hexagram')}</button>`
+      : `<div class="plum-steps small">${c.method === 'plum-time'
+          ? `<div>${t('Lunar date: {l} – year of the {a} ({b}) = {y}, month {m}, day {d}', { l: pc.inputs.label, a: t(BRANCH_ANIMALS[pc.inputs.yearNum - 1]), b: PB[pc.inputs.yearNum - 1], y: pc.inputs.yearNum, m: pc.inputs.month, d: pc.inputs.day })}</div>
+             <div>${t('Double hour: {b} = {h}', { b: PB[pc.inputs.hourNum - 1], h: pc.inputs.hourNum })}</div>`
+          : `<div>${t('Your numbers: {a} and {b}', { a: pc.inputs.a, b: pc.inputs.b })}</div>`}
+        <div>${t('Upper: {s} ÷ 8 → {r} = {tr}', { s: pc.sums.upper, r: pc.sums.upper % 8 || 8, tr: `${T(pc.upper).nature} ${T(pc.upper).zh}` })}</div>
+        <div>${t('Lower: {s} ÷ 8 → {r} = {tr}', { s: pc.sums.lower, r: pc.sums.lower % 8 || 8, tr: `${T(pc.lower).nature} ${T(pc.lower).zh}` })}</div>
+        <div>${t('Moving line: {s} ÷ 6 → {m}', { s: pc.sums.moving, m: pc.moving })}</div></div>
+        <div class="dg-row dg-center">${hexSvg(pc.hex, { w: 90, values: pc.values })}</div><p class="center"><b>${hexTitle(pc.hex)}</b></p>
+        <button class="btn block" id="p-save">${t('Read this hexagram')}</button>`;
+    if (pc) c.pending = pc;
+  }
   else controls = `<p class="small center muted">${t('Enter the value of the line you cast:')}</p><div class="manual">${[6, 7, 8, 9].map((v) => `<button class="btn secondary" data-v="${v}">${linesSvg([v], { w: 60, cls: 'inline' })}<span><b>${v}</b> ${t(LINE_VALUES[v].name)}</span></button>`).join('')}</div>`;
   view.innerHTML = `${c.question ? `<p class="question">“${esc(c.question)}”</p>` : ''}<div class="card cast-card">${c.note ? `<p class="done-note small">✓ ${c.note}</p>` : ''}${prog}<p class="center small">${stepTxt}</p>${controls}
     ${self && n < 6 ? `<p class="help center">${t('Tip: also draw each line on paper as you go, from the bottom up.')}</p>` : ''}
@@ -156,6 +181,11 @@ function castView() {
   $('#divide')?.addEventListener('click', () => { const r = yarrowLine(rand); c.lastSteps = r.steps; c.lastValue = r.value; add(r.value); });
   view.querySelectorAll('[data-v]').forEach((b) => b.addEventListener('click', () => add(Number(b.dataset.v))));
   view.querySelectorAll('[data-coin]').forEach((b) => b.addEventListener('click', () => { const i = Number(b.dataset.coin); c.sc[i] = c.sc[i] === 3 ? 2 : 3; castView(); }));
+  $('#p-go')?.addEventListener('click', () => { const a = Math.round(Number($('#pa').value)), b = Math.round(Number($('#pb').value));
+    if (!(a >= 1 && b >= 1)) { alert(t('Please enter two whole numbers from 1 upwards.')); return; } c.nums = [a, b]; castView(); });
+  $('#p-save')?.addEventListener('click', () => { const pc = c.pending;
+    c.values = pc.values; c.plum = { kind: pc.kind, inputs: pc.inputs, upper: pc.upper, lower: pc.lower, moving: pc.moving };
+    const id = saveReading(c); castState = null; go(`#/reading/${id}`, true); });
   $('#add-coins')?.addEventListener('click', () => add(c.sc.reduce((a, x) => a + x, 0)));
   view.querySelectorAll('[data-rem]').forEach((b) => b.addEventListener('click', () => { c.y[b.dataset.rem[0]] = Number(b.dataset.rem[1]); c.y.err = ''; castView(); }));
   $('#y-next')?.addEventListener('click', () => {
@@ -197,6 +227,7 @@ const routes = {
       ${next ? `<a class="btn gold" style="margin-top:14px" href="#/lesson/${next.id}">${done ? t('Continue') : t('Start')}: ${next.title}</a>` : ''}</div>
       ${premium.isPremium() ? '' : `<a class="card premium-banner" href="#/premium"><span class="pb-icon">✦</span><span><b>${premium.WEB ? t('Get the app') : t('Premium')}</b> · ${t('all {n} lessons, full readings and all 64 hexagram texts', { n: LESSONS.length })}</span><span class="go">›</span></a>`}
       <a class="card daily" href="#/hex/${d}">${hexSvg(d, { w: 54 })}<span><span class="lvl">${t('Hexagram of the day')}</span><div class="t"><b>${d}</b> ${HEXAGRAMS[d].name} <span class="zh">${HEXAGRAMS[d].zh}</span></div><div class="s">${TEXTS[d].brief}</div></span></a>
+      <a class="card daily" href="#/fengshui"><span class="fs-icon">☯</span><span><span class="lvl">${t('I Ching in everyday life')}${premium.isPremium() ? '' : ' · 🔒 Premium'}</span><div class="t">${t('Feng shui & numbers')}</div><div class="s">${t('Your Kua number and good directions, the Bagua map of your home, the Lo Shu square')}</div></span></a>
       ${LEVELS.map((lvl) => { const group = LESSONS.filter((l) => l.level === lvl); const gd = group.filter((l) => state.done[l.id]).length;
         return `<div class="lvl-head"><h3>${t(lvl)}</h3><span class="small muted">${t('{done} of {n}', { done: gd, n: group.length })}</span></div>
         <div class="list">${group.map((l) => { const i = LESSONS.indexOf(l);
@@ -235,25 +266,31 @@ const routes = {
       <label for="q">${t('Your question (optional)')}</label><textarea id="q" rows="3" maxlength="300" placeholder="${t('e.g. What should I keep in mind about …?')}"></textarea>
       <div id="q-hints"><p class="help">${t('Open, about one situation, and about your own part. Take a moment to settle your mind before you start.')}</p></div>
       <p class="small"><button type="button" class="linklike" id="q-help">💡 ${t('Help with my question')}</button> · <a href="#/lesson/asking">${t('Why it matters')}</a></p>
-      <label>${t('Who casts?')}</label><div class="seg" id="caster"><button type="button" data-c="self">✋ ${t('I cast myself')}</button><button type="button" data-c="app">📱 ${t('The app casts')}</button></div>
+      <label>${t('Who casts?')}</label><div class="seg seg-wrap" id="caster"><button type="button" data-c="self">✋ ${t('Myself')}</button><button type="button" data-c="app">📱 ${t('The app')}</button><button type="button" data-c="plum">🌸 ${t('Plum Blossom')}</button></div>
       <label>${t('Method')}</label><div class="chips" id="method"></div>
       <p class="help" id="m-help"></p>
-      ${premium.journalFull(state.readings.length) ? `<p class="note" style="margin-top:14px">${t('Your journal is full ({n} readings in the free version). Delete an old reading in the journal, or unlock Premium for an unlimited journal.', { n: premium.FREE_READINGS })}</p>${paywallCard(t('Unlimited journal with Premium'))}`
-        : `<button class="btn block" id="start" style="margin-top:14px">${t('Begin')}</button>`}</div>
+      <div id="cast-go"></div>
+      </div>
       ${state.readings.length ? `<h3>${t('Recent readings')}</h3><div class="list">${state.readings.slice(0, 3).map(readingRow).join('')}</div><p><a href="#/journal">${t('All readings')} ›</a></p>`
         : `<p class="note">${t('Casting for the first time? The lesson “Cast your first hexagram by hand” walks you through it.')} <a href="#/lesson/firstcast">${t('Open the lesson')}</a></p>`}`;
     const draw = () => {
       const caster = METHODS[m].caster;
       view.querySelectorAll('[data-c]').forEach((b) => b.classList.toggle('on', b.dataset.c === caster));
-      $('#method').innerHTML = Object.entries(METHODS).filter(([, x]) => x.caster === caster).map(([k, x]) => `<button type="button" class="chip-btn ${k === m ? 'on' : ''}" data-m="${k}">${t(x.name)}</button>`).join('');
+      $('#method').innerHTML = Object.entries(METHODS).filter(([, x]) => x.caster === caster).map(([k, x]) => `<button type="button" class="chip-btn ${k === m ? 'on' : ''}" data-m="${k}">${x.premium && !premium.isPremium() ? '🔒 ' : ''}${t(x.name)}</button>`).join('');
       $('#m-help').textContent = t(METHOD_HELP[m]);
       state.settings.method = m; save('settings');
+      const full = premium.journalFull(state.readings.length), locked = METHODS[m].premium && !premium.isPremium();
+      $('#cast-go').innerHTML = locked ? paywallCard(t('Plum Blossom is part of Premium.'), t('Cast from the moment or from two numbers, with the classic Body and Use reading – plus all lessons and full readings.'))
+        : full ? `<p class="note" style="margin-top:14px">${t('Your journal is full ({n} readings in the free version). Delete an old reading in the journal, or unlock Premium for an unlimited journal.', { n: premium.FREE_READINGS })}</p>${paywallCard(t('Unlimited journal with Premium'))}`
+          : `<button class="btn block" id="start" style="margin-top:14px">${t('Begin')}</button>`;
+      bindPaywall();
+      $('#start')?.addEventListener('click', () => { castState = { method: m, question: $('#q').value, values: [] }; go('#/cast/go'); });
     };
     draw();
     $('#caster').addEventListener('click', (e) => { const b = e.target.closest('[data-c]'); if (!b || METHODS[m].caster === b.dataset.c) return;
-      m = b.dataset.c === 'self' ? (state.settings.lastSelf || 'self-coins') : (state.settings.lastApp || 'coins'); draw(); });
+      m = { self: state.settings.lastSelf || 'self-coins', app: state.settings.lastApp || 'coins', plum: state.settings.lastPlum || 'plum-time' }[b.dataset.c]; draw(); });
     $('#method').addEventListener('click', (e) => { const b = e.target.closest('[data-m]'); if (!b) return; m = b.dataset.m;
-      state.settings[METHODS[m].caster === 'self' ? 'lastSelf' : 'lastApp'] = m; draw(); });
+      state.settings[{ self: 'lastSelf', app: 'lastApp', plum: 'lastPlum' }[METHODS[m].caster]] = m; draw(); });
     let hintTimer;
     $('#q').addEventListener('input', (e) => { clearTimeout(hintTimer); hintTimer = setTimeout(() => {
       const h = $('#q-hints'); if (h) h.innerHTML = e.target.value.trim() ? hintsHtml(e.target.value) : ''; }, 350); });
@@ -271,8 +308,6 @@ const routes = {
         const q = $('#q'); q.value = b.dataset.ex.replace('…', '').replace(/\s+\?$/, ' ').trimStart(); closeSheet(); q.focus();
         q.setSelectionRange(q.value.length, q.value.length); q.dispatchEvent(new Event('input')); }));
     });
-    bindPaywall();
-    $('#start')?.addEventListener('click', () => { castState = { method: m, question: $('#q').value, values: [] }; go('#/cast/go'); });
   },
 
   reading(id) {
@@ -288,6 +323,8 @@ const routes = {
         <a class="dg-cap" href="#/hex/${p}">${hexSvg(p, { w: 100, values: r.values })}<b>${hexTitle(p)}</b><span class="zh">${HEXAGRAMS[p].zh} ${HEXAGRAMS[p].py}</span></a>
         ${ch.length ? `<span class="arrow">→</span><a class="dg-cap" href="#/hex/${rel}">${hexSvg(rel, { w: 100 })}<b>${hexTitle(rel)}</b><span class="zh">${HEXAGRAMS[rel].zh} ${HEXAGRAMS[rel].py}</span></a>` : ''}</div>
         <p class="small center muted">${up.nature} ${t('over')} ${lo.nature}${ch.length ? ` · ${t('changing lines')}: ${ch.join(', ')}` : ` · ${t('no changing lines')}`}</p></div>
+      ${r.plum ? `<div class="card plum-card"><h3 style="margin-top:0">🌸 ${t('Plum Blossom: Body and Use')}</h3>${bodyUseHtml(r.plum.upper, r.plum.lower, r.plum.moving)}
+        <p class="small muted">${t('The moving line and the relating hexagram show how the matter develops; the nuclear hexagram (below) shows the process in between.')} <a href="#/lesson/plum">${t('About Plum Blossom')}</a></p></div>` : ''}
       <div class="card"><h3 style="margin-top:0">${t('In brief')}</h3><p><b>${HEXAGRAMS[p].name}:</b> ${TEXTS[p].brief}</p>${ch.length ? `<p><b>→ ${HEXAGRAMS[rel].name}:</b> ${TEXTS[rel].brief}</p>` : ''}
         <p class="small muted">${t(RULE_TEXT[f.rule])}</p>${f.focus.filter((x) => full || x.main).map((x) => textBlock(x.hex, x.line, x.main)).join('')}</div>
       ${full ? `<div class="card"><h3 style="margin-top:0">${hexTitle(p)} <span class="zh">${HEXAGRAMS[p].zh}</span></h3>
@@ -376,6 +413,80 @@ const routes = {
       : `<div class="card center"><div class="big-zh">記</div><h2>${t('No readings yet')}</h2><p class="muted">${t('Every hexagram you cast is saved here with your question, so you can add notes and look back later.')}</p><a class="btn" href="#/cast">${t('Cast your first hexagram')}</a></div>`;
   },
 
+  fengshui(sub) {
+    const pages = { kua: t('Your Kua number'), map: t('Bagua map of your home'), loshu: t('The Lo Shu square') };
+    setTitle(pages[sub] || t('Feng shui & numbers'), true);
+    if (!premium.isPremium()) {
+      view.innerHTML = `<div class="card hero"><div class="big">☯</div><h2 style="margin:8px 0 4px">${t('Feng shui & numbers')}</h2><p>${t('The trigrams in your home and in numbers.')}</p></div>
+        <ul class="benefits card"><li><b>${t('Your Kua number')}</b><span>${t('Your personal trigram, East or West group, and your four good and four difficult directions')}</span></li>
+        <li><b>${t('Bagua map of your home')}</b><span>${t('Nine areas of life, their trigrams, phases and colours – with your own good directions marked')}</span></li>
+        <li><b>${t('The Lo Shu square')}</b><span>${t('The magic square behind the Later Heaven Bagua, and your Lo Shu birth grid')}</span></li></ul>
+        ${paywallCard(t('Feng shui & numbers are part of Premium.'))}`;
+      bindPaywall(); return;
+    }
+    const k = state.settings.kua;
+    const res = k ? kuaNumber(k.y, k.m, k.d, k.sex) : null;
+    const mm = res ? mansions(res.kua) : null;
+    const mansionAt = (dir) => mm && MANSIONS.find((x) => mm[x.key].direction === dir);
+    if (!sub) {
+      view.innerHTML = `<div class="list">
+        <a class="card daily" href="#/fengshui/kua"><span class="fs-icon">${res ? res.kua : '命'}</span><span><div class="t">${t('Your Kua number')}</div><div class="s">${res ? t('Kua {k} · {tr} · {g} group', { k: res.kua, tr: `${TRIGRAM_BY_KEY[res.trigram].nature} ${TRIGRAM_BY_KEY[res.trigram].zh}`, g: t(res.group) }) : t('Your personal trigram and your good directions')}</div></span></a>
+        <a class="card daily" href="#/fengshui/map"><span class="fs-icon">八</span><span><div class="t">${t('Bagua map of your home')}</div><div class="s">${t('Nine areas of life laid over your home')}</div></span></a>
+        <a class="card daily" href="#/fengshui/loshu"><span class="fs-icon">洛</span><span><div class="t">${t('The Lo Shu square')}</div><div class="s">${t('The magic square, and your Lo Shu birth grid')}</div></span></a></div>
+        <p class="small">${t('Lessons:')} <a href="#/lesson/loshu">${t('Lo Shu')}</a> · <a href="#/lesson/kua">${t('Kua number')}</a> · <a href="#/lesson/baguamap">${t('Bagua map')}</a> · <a href="#/lesson/plum">${t('Plum Blossom')}</a></p>
+        <p class="note">${t('Feng shui is a cultural tradition. Use it to look at your home with fresh, caring eyes – it does not replace safety, health or building advice.')}</p>`;
+      return;
+    }
+    const birthForm = (lbl) => `<div class="card"><h3 style="margin-top:0">${lbl}</h3>
+      <label for="bd">${t('Date of birth')}</label><input type="date" id="bd" value="${k ? `${k.y}-${String(k.m).padStart(2, '0')}-${String(k.d).padStart(2, '0')}` : ''}" min="1900-01-01" max="2100-12-31">
+      <label>${t('Sex (the classical formula uses birth sex)')}</label><div class="seg" id="sx"><button data-sx="f" class="${k?.sex === 'f' ? 'on' : ''}">${t('Female')}</button><button data-sx="m" class="${k?.sex === 'm' ? 'on' : ''}">${t('Male')}</button></div>
+      <button class="btn block" id="kcalc" style="margin-top:12px">${t('Calculate')}</button><p class="help">${t('Stored only on this device.')}</p></div>`;
+    const bindForm = () => {
+      let sx = k?.sex || '';
+      $('#sx').addEventListener('click', (e) => { const b = e.target.closest('[data-sx]'); if (!b) return; sx = b.dataset.sx; view.querySelectorAll('[data-sx]').forEach((x) => x.classList.toggle('on', x === b)); });
+      $('#kcalc').addEventListener('click', () => { const [y, m, d] = ($('#bd').value || '').split('-').map(Number);
+        if (!y || !sx) { alert(t('Please enter your date of birth and choose an option.')); return; }
+        state.settings.kua = { y, m, d, sex: sx }; save('settings'); routes.fengshui(sub); });
+    };
+    if (sub === 'kua') {
+      const other = res ? kuaNumber(k.y, k.m, k.d, k.sex === 'f' ? 'm' : 'f').kua : null;
+      const lcTime = res ? new Date(res.liChunMs + 8 * 3600000).toISOString().slice(11, 16) : '';
+      view.innerHTML = `${res ? `<div class="card kua-head"><div class="kua-n">${res.kua}</div><div>${trigramSvg(res.trigram, { w: 50 })}</div>
+          <div><b>${TRIGRAM_BY_KEY[res.trigram].nature} ${TRIGRAM_BY_KEY[res.trigram].zh}</b><br><span class="small">${t('{g} group · own direction: {d}', { g: t(res.group), d: t(DIRECTION[res.trigram]) })}</span></div></div>
+        <p class="small muted">${t('Solar year {y} (the year starts at Li Chun).', { y: res.year })}${res.sameDay ? ` ${t('You were born on the day of Li Chun ({time} Beijing time) – if you were born before that moment, use the previous year.', { time: lcTime })}` : ''}</p>
+        <div class="card"><h3 style="margin-top:0">${t('Your directions')}</h3>${compassGrid((n) => n === 5 ? `<b class="ls-n">${res.kua}</b><span class="small">${t('Kua')}</span>` : (() => { const x = mansionAt(DIRECTION[LO_SHU_TRIGRAM[n]]); return `<span class="small">${t(DIR_SHORT[DIRECTION[LO_SHU_TRIGRAM[n]]])}</span><b class="${x.good ? 'good' : 'bad'}">${x.zh}</b><span class="small">${x.name}</span>`; })(), { cls: 'kua' })}
+          ${MANSIONS.map((x) => `<div class="mansion ${x.good ? 'good' : 'bad'}"><b>${x.good ? '✓' : '✗'} ${t(mm[x.key].direction)} – ${x.zh} ${x.name}</b><span class="small">${t(x.meaning)}</span></div>`).join('')}</div>
+        <p class="small muted">${t('With the other option the Kua number would be {k}.', { k: other })} <a href="#/lesson/kua">${t('How it is calculated')}</a></p>` : ''}
+        ${birthForm(res ? t('Change your details') : t('Calculate your Kua number'))}`;
+      bindForm(); return;
+    }
+    if (sub === 'map') {
+      const north = !!state.settings.northUp;
+      view.innerHTML = `<div class="seg" id="ori"><button data-o="s" class="${north ? '' : 'on'}">${t('South at top (traditional)')}</button><button data-o="n" class="${north ? 'on' : ''}">${t('North at top (modern maps)')}</button></div>
+        ${compassGrid((n) => { const tr = LO_SHU_TRIGRAM[n], x = tr && mansionAt(DIRECTION[tr]);
+          return `<b>${t(BAGUA_AREAS[n].area)}</b><span class="small">${tr ? `${TRIGRAM_BY_KEY[tr].zh} · ${t(DIR_SHORT[DIRECTION[tr]])}` : '☯'}</span>${x ? `<span class="small ${x.good ? 'good' : 'bad'}">${x.good ? '✓' : '✗'} ${x.name}</span>` : ''}`; }, { northUp: north, cls: 'map' })}
+        <p class="help center">${res ? t('✓ / ✗ = your good and difficult directions (Kua {k}). Tap an area for ideas.', { k: res.kua }) : `${t('Tap an area for ideas.')} <a href="#/fengshui/kua">${t('Add your Kua number')}</a> ${t('to see your good directions on the map.')}`}</p>
+        <p class="small"><a href="#/lesson/baguamap">${t('How to lay the map over your home')} ›</a></p>`;
+      $('#ori').addEventListener('click', (e) => { const b = e.target.closest('[data-o]'); if (!b) return; state.settings.northUp = b.dataset.o === 'n'; save('settings'); routes.fengshui('map'); });
+      view.querySelectorAll('[data-ls]').forEach((c) => c.addEventListener('click', () => { const n = Number(c.dataset.ls), A = BAGUA_AREAS[n], tr = LO_SHU_TRIGRAM[n], x = tr && mansionAt(DIRECTION[tr]);
+        openSheet(`<div class="head">${tr ? trigramSvg(tr, { w: 54 }) : '<span class="big-zh">☯</span>'}<div><h2 style="margin:0">${t(A.area)}</h2><div class="muted">${tr ? `${t(DIRECTION[tr])} · ${TRIGRAM_BY_KEY[tr].nature} ${TRIGRAM_BY_KEY[tr].zh} · ` : ''}${t(A.phase)} · Lo Shu ${n}</div></div></div>
+          <p><b>${t('Colours')}:</b> ${t(A.colours)}</p><p><b>${t('Ideas')}:</b> ${t(A.ideas)}</p>
+          ${x ? `<p class="${x.good ? 'tip' : 'note'}">${t('For you (Kua {k}) this is {m}: {txt}', { k: res.kua, m: `${x.zh} ${x.name}`, txt: t(x.meaning) })}</p>` : ''}`); }));
+      return;
+    }
+    // Lo Shu
+    const g = k ? loShuBirthGrid(k.y, k.m, k.d) : null;
+    view.innerHTML = `<div class="card"><h3 style="margin-top:0">${t('The Lo Shu square')}</h3>${compassGrid((n) => n === 5 ? `<b class="ls-n">5</b>` : `<b class="ls-n">${n}</b>${trigramSvg(LO_SHU_TRIGRAM[n], { w: 24 })}<span class="small">${t(DIR_SHORT[DIRECTION[LO_SHU_TRIGRAM[n]]])}</span>`)}
+      <p class="help center">${t('Every row, column and diagonal adds up to 15. Opposite numbers add up to 10.')}</p></div>
+      ${g ? `<div class="card"><h3 style="margin-top:0">${t('Your Lo Shu birth grid')}</h3><p class="small muted">${t('A modern numerology practice: the digits of your date of birth placed in the square. For reflection, not prediction.')}</p>
+        ${compassGrid((n) => `<b class="ls-n ${g.counts[n] ? '' : 'missing'}">${g.counts[n] ? String(n).repeat(g.counts[n]) : '·'}</b><span class="small">${t(NUMBER_THEMES[n])}</span>`, { cls: 'birth' })}
+        <p><b>${t('Strong')}:</b> ${Object.entries(g.counts).filter(([, c]) => c > 1).map(([n]) => `${n} (${t(NUMBER_THEMES[n])})`).join(', ') || '–'}</p>
+        <p><b>${t('Missing')}:</b> ${g.missing.map((n) => `${n} (${t(NUMBER_THEMES[n])})`).join(', ') || '–'}</p>
+        <p class="small muted">${t('Missing numbers are traditionally read as qualities to develop consciously. Life path number (digit sum of the date): {n}.', { n: g.lifePath })}</p></div>`
+      : `<p class="note">${t('Enter your date of birth under “Your Kua number” to see your Lo Shu birth grid.')} <a href="#/fengshui/kua">${t('Go there')}</a></p>`}
+      <p class="small"><a href="#/lesson/loshu">${t('About the Lo Shu')} ›</a></p>`;
+  },
+
   premium() {
     setTitle(t('Premium'), true);
     const has = premium.isPremium();
@@ -386,6 +497,8 @@ const routes = {
         <li><b>${t('The full reading')}</b><span>${t('The Image, every changing line, the relating hexagram in full and the nuclear hexagram')}</span></li>
         <li><b>${t('All 64 hexagrams in full')}</b><span>${t('Image, all six line texts with their positions, and the related hexagrams')}</span></li>
         <li><b>${t('All quiz categories')}</b><span>${t('Building hexagrams, changing lines and meanings, besides trigrams and names')}</span></li>
+        <li><b>${t('Feng shui & numbers')}</b><span>${t('Your Kua number with your four good and four difficult directions, the Bagua map of your home, the Lo Shu square and your Lo Shu birth grid')}</span></li>
+        <li><b>${t('Plum Blossom numerology')}</b><span>${t('Cast from the moment (lunar date and hour) or from two numbers, with the classic Body and Use reading')}</span></li>
         <li><b>${t('Unlimited journal and backup')}</b><span>${t('Keep every reading and move them to a new phone (free: {n} readings)', { n: premium.FREE_READINGS })}</span></li>
         <li><b>${t('No ads, no subscription')}</b><span>${t('A one-time purchase; your data stays on your device')}</span></li></ul>
         ${has ? `<a class="btn block" href="#/learn">${t('Continue learning')}</a>` : premium.WEB ? storeButtons()
@@ -519,7 +632,7 @@ $('#info-btn').addEventListener('click', () => go('#/about'));
 function router() {
   closeSheet();
   const [, name = 'learn', arg] = (location.hash || '#/learn').split('/');
-  const tab = { lesson: 'learn', about: 'learn', premium: 'learn', reading: 'journal', hex: 'hexagrams' }[name] ?? name;
+  const tab = { lesson: 'learn', about: 'learn', premium: 'learn', fengshui: 'learn', reading: 'journal', hex: 'hexagrams' }[name] ?? name;
   document.querySelectorAll('.tabs a').forEach((a) => a.classList.toggle('active', a.dataset.tab === tab));
   (routes[name] || routes.learn)(arg ? decodeURIComponent(arg) : undefined);
   if (WEB_BUILD) view.insertAdjacentHTML('beforeend', `<p class="web-foot small muted"><a href="../impressum.html">${t('Legal notice (Impressum)')}</a> · <a href="../privacy.html">${t('Privacy')}</a></p>`);

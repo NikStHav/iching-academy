@@ -5,6 +5,21 @@ import { TEXTS } from './texts.js';
 import { linesSvg, trigramSvg, hexSvg } from './figures.js';
 import { t } from './i18n.js';
 import { checkQuestion } from './question.js';
+import { LO_SHU, LO_SHU_TRIGRAM, DIRECTION, DIR_SHORT as COMPASS_SHORT, MANSIONS, mansions, BAGUA_AREAS } from './fengshui.js';
+import { plumNumbers, bodyUse, RELATION_TEXT, phaseOf } from './plum.js';
+
+/** 3×3 compass grid on the Lo Shu (South at the top unless northUp). cell(n) returns the inner HTML for Lo Shu number n. */
+export function compassGrid(cell, { northUp = false, cls = '' } = {}) {
+  const rows = northUp ? [...LO_SHU].reverse().map((r) => [...r].reverse()) : LO_SHU;
+  return `<div class="compass ${cls}">${rows.flat().map((n) => `<div class="cg ${n === 5 ? 'centre' : ''}" data-ls="${n}">${cell(n)}</div>`).join('')}</div>`;
+}
+/** Body/Use explanation of a Plum Blossom cast as HTML. */
+export function bodyUseHtml(upper, lower, moving) {
+  const bu = bodyUse(upper, lower, moving), R = RELATION_TEXT[bu.rel];
+  const tri = (k, lbl) => `<div class="dg-cap">${trigramSvg(k, { w: 40 })}<b>${t(lbl)}</b><span class="small">${TRIGRAM_BY_KEY[k].nature} ${TRIGRAM_BY_KEY[k].zh} · ${t(phaseOf(k))}</span></div>`;
+  return `<div class="dg-row dg-center">${tri(bu.body, 'Body 體 – you')}<span class="arrow">⇄</span>${tri(bu.use, 'Use 用 – the matter')}</div>
+    <p><b>${t(R.tone)}:</b> ${t(R.text, { b: t(bu.bodyPhase), u: t(bu.usePhase) })}</p>`;
+}
 
 /** Hints from the question coach as HTML (used in the lesson and on the Cast screen). */
 export const hintsHtml = (q) => checkQuestion(q).map((h) => `<p class="q-hint ${h.level}">${h.level === 'ok' ? '✓' : '💡'} ${t(h.text)}</p>`).join('');
@@ -58,6 +73,11 @@ const RENDER = {
     <div class="dg-cap">${hexLink(inverseOf(n), 54)}<span class="small muted">${t('inverse')} 綜</span></div>
     <div class="dg-cap">${hexLink(oppositeOf(n), 54)}<span class="small muted">${t('opposite')} 錯</span></div></div>`; },
   'question-check': () => `<div class="q-check"><textarea rows="2" maxlength="300" data-qc placeholder="${t('e.g. Will I get the job?')}"></textarea><div data-out></div></div>`,
+  loshu: () => `${compassGrid((n) => n === 5 ? `<b class="ls-n">5</b><span class="small">${t('centre')}</span>` : `<b class="ls-n">${n}</b>${trigramSvg(LO_SHU_TRIGRAM[n], { w: 26 })}<span class="small">${TRIGRAM_BY_KEY[LO_SHU_TRIGRAM[n]].zh} · ${t(COMPASS_SHORT[DIRECTION[LO_SHU_TRIGRAM[n]]])}</span>`)}
+    <p class="help center">${t('Every row, column and diagonal adds up to 15. South is at the top.')}</p>`,
+  mansions: () => `<div class="seg seg-wrap" data-kua-seg>${[1, 2, 3, 4, 6, 7, 8, 9].map((k) => `<button data-kua="${k}" class="${k === 1 ? 'on' : ''}">${k}</button>`).join('')}</div><div data-out></div>`,
+  'bagua-map': () => `${compassGrid((n) => `<b>${t(BAGUA_AREAS[n].area)}</b>${n === 5 ? '' : `<span class="small">${TRIGRAM_BY_KEY[LO_SHU_TRIGRAM[n]].zh} ${t(DIRECTION[LO_SHU_TRIGRAM[n]])}</span>`}<span class="small muted">${t(BAGUA_AREAS[n].phase)}</span>`, { cls: 'map' })}`,
+  'plum-demo': () => `<div class="row"><label>${t('First number')}<input type="number" min="1" max="999" value="3" data-pa></label><label>${t('Second number')}<input type="number" min="1" max="999" value="6" data-pb></label></div><div data-out></div>`,
   sovereign: () => `<div class="sovereign">${SOVEREIGN.map((n, i) => `<a href="#/hex/${n}" class="sov">${hexSvg(n, { w: 40 })}<b>${n}</b><span>${t(SOVEREIGN_MONTHS[i])}</span></a>`).join('')}</div>`,
 };
 
@@ -73,6 +93,8 @@ export function renderDiagrams(root, { onTrigram } = {}) {
       el.querySelector('[data-bagua]').innerHTML = baguaSvg(b.dataset.arr === 'e' ? EARLIER_HEAVEN : LATER_HEAVEN); });
     if (name === 'builder') bindBuilder(el);
     if (name === 'coins') bindCoins(el);
+    if (name === 'mansions') bindMansions(el);
+    if (name === 'plum-demo') bindPlumDemo(el);
     if (name === 'question-check') el.querySelector('[data-qc]').addEventListener('input', (e) => { el.querySelector('[data-out]').innerHTML = hintsHtml(e.target.value); });
   });
   root.addEventListener('click', (e) => { const x = e.target.closest('[data-tri]'); if (x && onTrigram && root.contains(x)) onTrigram(x.dataset.tri); });
@@ -100,4 +122,25 @@ function bindCoins(el) {
     el.querySelectorAll('.coin').forEach((c, i) => { c.textContent = coins[i] === 3 ? t('heads') : t('tails'); c.className = `coin ${coins[i] === 3 ? 'heads' : 'tails'} flip`; });
     el.querySelector('[data-out]').innerHTML = `${coins.join(' + ')} = <b>${value}</b> → ${linesSvg([value], { w: 70, cls: 'inline' })} ${t(L.name)} ${L.zh}${L.changing ? ` – <b>${t('changing')}</b>` : ''}`;
   });
+}
+
+function mansionsTable(kua) {
+  const m = mansions(kua);
+  return `<table class="small mansions"><tr><th>${t('Step')}</th><th>${t('Change')}</th><th>${t('Trigram')}</th><th>${t('Direction')}</th><th>${t('Mansion')}</th></tr>
+    ${MANSIONS.slice().sort((a, b) => m[a.key].step - m[b.key].step).map((x) => { const r = m[x.key];
+      return `<tr class="${x.good ? 'good' : 'bad'}"><td>${r.step || '–'}</td><td>${r.step ? t(['', 'bottom', 'middle', 'top'][r.changed] + ' line') : t('your trigram')}</td><td>${trigramSvg(r.trigram, { w: 20, cls: 'inline' })} ${TRIGRAM_BY_KEY[r.trigram].zh}</td><td>${t(r.direction)}</td><td><b>${x.zh}</b> ${x.name}</td></tr>`; }).join('')}</table>`;
+}
+function bindMansions(el) {
+  const draw = (k) => { el.querySelectorAll('[data-kua]').forEach((b) => b.classList.toggle('on', Number(b.dataset.kua) === k)); el.querySelector('[data-out]').innerHTML = mansionsTable(k); };
+  el.querySelector('[data-kua-seg]').addEventListener('click', (e) => { const b = e.target.closest('[data-kua]'); if (b) draw(Number(b.dataset.kua)); });
+  draw(1);
+}
+function bindPlumDemo(el) {
+  const draw = () => { const a = Math.max(1, Number(el.querySelector('[data-pa]').value) || 1), b = Math.max(1, Number(el.querySelector('[data-pb]').value) || 1);
+    const c = plumNumbers(a, b);
+    el.querySelector('[data-out]').innerHTML = `<p class="small">${t('{a} ÷ 8 → remainder {ra} → upper {up} · {b} ÷ 8 → remainder {rb} → lower {lo} · {a} + {b} = {s} ÷ 6 → moving line {m}', {
+      a, b, s: a + b, ra: a % 8 || 8, rb: b % 8 || 8, up: TRIGRAM_BY_KEY[c.upper].nature, lo: TRIGRAM_BY_KEY[c.lower].nature, m: c.moving })}</p>
+      <div class="dg-row dg-center"><a class="dg-cap" href="#/hex/${c.hex}">${hexSvg(c.hex, { w: 70, values: c.values })}<b>${c.hex} ${HEXAGRAMS[c.hex].name}</b></a></div>${bodyUseHtml(c.upper, c.lower, c.moving)}`; };
+  el.querySelectorAll('input').forEach((i) => i.addEventListener('input', draw));
+  draw();
 }

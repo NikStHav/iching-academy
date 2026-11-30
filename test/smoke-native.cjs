@@ -13,7 +13,7 @@ const server = http.createServer((req, res) => {
   res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream' });
   fs.createReadStream(file).pipe(res);
 });
-const LESSONS = ['intro', 'asking', 'firstcast', 'lines', 'trigrams1', 'trigrams2', 'family', 'hexagrams', 'sequence', 'texts', 'positions', 'coins', 'yarrow', 'changing', 'hidden', 'seasons', 'practice'];
+const LESSONS = ['intro', 'asking', 'firstcast', 'lines', 'trigrams1', 'trigrams2', 'family', 'hexagrams', 'sequence', 'texts', 'positions', 'coins', 'yarrow', 'changing', 'hidden', 'seasons', 'practice', 'loshu', 'kua', 'baguamap', 'plum'];
 
 (async () => {
   await new Promise((r) => server.listen(0, r));
@@ -35,17 +35,32 @@ const LESSONS = ['intro', 'asking', 'firstcast', 'lines', 'trigrams1', 'trigrams
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
     const routes = ['#/learn', ...LESSONS.map((l) => `#/lesson/${l}`), '#/cast', '#/cast/self-coins', '#/cast/self-yarrow', '#/cast/self-marbles', '#/reading/a', '#/reading/b', '#/hexagrams', '#/hexagrams/kan', '#/hex/1', '#/hex/2', '#/hex/64',
-      '#/quiz', ...['trigrams', 'build', 'names', 'change', 'meaning', 'mixed'].map((c) => `#/quiz/${c}`), '#/journal', '#/about', '#/premium'];
+      '#/quiz', ...['trigrams', 'build', 'names', 'change', 'meaning', 'mixed'].map((c) => `#/quiz/${c}`), '#/journal', '#/about', '#/premium', '#/fengshui', '#/fengshui/kua', '#/fengshui/map', '#/fengshui/loshu', '#/cast/plum-time', '#/cast/plum-numbers'];
     for (const route of routes) {
       await page.goto(base + route); await page.waitForTimeout(120);
       const text = (await page.locator('#view').innerText()).trim();
       if (text.length < 40) { failed = true; console.error(`✗ ${label} ${route}: screen is blank`); }
     }
     // The free/Premium split shows a paywall exactly where expected.
-    for (const [route, locked] of [['#/lesson/family', false], ['#/lesson/hexagrams', true], ['#/reading/a', true], ['#/hex/24', true], ['#/quiz/names', false], ['#/quiz/change', true]]) {
+    for (const [route, locked] of [['#/lesson/family', false], ['#/lesson/hexagrams', true], ['#/reading/a', true], ['#/hex/24', true], ['#/quiz/names', false], ['#/quiz/change', true], ['#/fengshui', true], ['#/fengshui/map', true], ['#/cast/plum-time', true]]) {
       await page.goto(base + route); await page.waitForTimeout(100);
       const has = (await page.locator('#view .paywall').count()) > 0;
       if (has !== (locked && !paid)) { failed = true; console.error(`✗ ${label} ${route}: paywall ${has ? 'shown' : 'missing'}`); }
+    }
+    if (paid) {
+      // Kua number: enter a birth date, get Kua 6 (man, 1985) and the map with good directions.
+      await page.goto(base + '#/fengshui/kua'); await page.fill('#bd', '1985-06-14'); await page.click('[data-sx="m"]'); await page.click('#kcalc'); await page.waitForTimeout(100);
+      if ((await page.locator('.kua-n').innerText()).trim() !== '6') { failed = true; console.error(`✗ ${label}: Kua number wrong`); }
+      await page.goto(base + '#/fengshui/map'); await page.locator('.compass .cg').first().click();
+      if (!(await page.locator('#sheet-body').innerText()).includes('Kua 6')) { failed = true; console.error(`✗ ${label}: Bagua map sheet without Kua`); }
+      await page.goto(base + '#/fengshui/loshu'); if (!(await page.locator('.compass.birth').count())) { failed = true; console.error(`✗ ${label}: Lo Shu birth grid missing`); }
+      // Plum Blossom: both methods end on a reading with the Body/Use card.
+      for (const pm of ['plum-time', 'plum-numbers']) {
+        await page.goto(base + `#/cast/${pm}`); await page.click('#start');
+        if (pm === 'plum-numbers') { await page.fill('#pa', '3'); await page.fill('#pb', '6'); await page.click('#p-go'); }
+        await page.click('#p-save'); await page.waitForTimeout(150);
+        if (!(await page.locator('.plum-card').count())) { failed = true; console.error(`✗ ${label}: ${pm} reading has no Body/Use card`); }
+      }
     }
     // The question coach reacts to a yes/no question and the help sheet inserts an example.
     await page.goto(base + '#/cast'); await page.fill('#q', 'Will I get the job?'); await page.waitForTimeout(500);
