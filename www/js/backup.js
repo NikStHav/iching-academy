@@ -19,7 +19,7 @@ export function validateBackup(obj) {
 export function mergeBackup(state, backup) {
   const ids = new Set(state.readings.map((r) => r.id));
   const incoming = backup.readings.filter((r) => !ids.has(r.id)).map((r) => ({ id: r.id, created: r.created, values: r.values,
-    method: ['coins', 'yarrow', 'manual'].includes(r.method) ? r.method : 'coins',
+    method: ['coins', 'yarrow', 'manual', 'self-coins', 'self-yarrow', 'self-marbles'].includes(r.method) ? r.method : 'coins',
     question: String(r.question || '').slice(0, 300), notes: String(r.notes || '').slice(0, 5000) }));
   const readings = [...state.readings, ...incoming].sort((a, b) => b.created - a.created);
   const best = { ...state.best };

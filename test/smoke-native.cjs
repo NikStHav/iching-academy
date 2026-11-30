@@ -13,7 +13,7 @@ const server = http.createServer((req, res) => {
   res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream' });
   fs.createReadStream(file).pipe(res);
 });
-const LESSONS = ['intro', 'lines', 'trigrams1', 'trigrams2', 'family', 'hexagrams', 'sequence', 'texts', 'positions', 'coins', 'yarrow', 'changing', 'hidden', 'seasons', 'practice'];
+const LESSONS = ['intro', 'firstcast', 'lines', 'trigrams1', 'trigrams2', 'family', 'hexagrams', 'sequence', 'texts', 'positions', 'coins', 'yarrow', 'changing', 'hidden', 'seasons', 'practice'];
 
 (async () => {
   await new Promise((r) => server.listen(0, r));
@@ -32,7 +32,7 @@ const LESSONS = ['intro', 'lines', 'trigrams1', 'trigrams2', 'family', 'hexagram
     const page = await ctx.newPage();
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    const routes = ['#/learn', ...LESSONS.map((l) => `#/lesson/${l}`), '#/cast', '#/reading/a', '#/reading/b', '#/hexagrams', '#/hexagrams/kan', '#/hex/1', '#/hex/2', '#/hex/64',
+    const routes = ['#/learn', ...LESSONS.map((l) => `#/lesson/${l}`), '#/cast', '#/cast/self-coins', '#/cast/self-yarrow', '#/cast/self-marbles', '#/reading/a', '#/reading/b', '#/hexagrams', '#/hexagrams/kan', '#/hex/1', '#/hex/2', '#/hex/64',
       '#/quiz', ...['trigrams', 'build', 'names', 'change', 'meaning', 'mixed'].map((c) => `#/quiz/${c}`), '#/journal', '#/about'];
     for (const route of routes) {
       await page.goto(base + route); await page.waitForTimeout(120);
@@ -40,19 +40,25 @@ const LESSONS = ['intro', 'lines', 'trigrams1', 'trigrams2', 'family', 'hexagram
       if (text.length < 40) { failed = true; console.error(`✗ ${platform} ${route}: screen is blank`); }
     }
     // A full cast with each method ends on the reading screen.
-    for (const m of ['coins', 'yarrow', 'manual']) {
-      await page.goto(base + '#/cast'); await page.waitForTimeout(100);
-      await page.click(`[data-m="${m}"]`); await page.fill('#q', `Test ${m}`); await page.click('#start');
+    for (const m of ['coins', 'yarrow', 'self-coins', 'self-yarrow', 'self-marbles', 'manual']) {
+      await page.goto(base + `#/cast/${m}`); await page.waitForTimeout(100);
+      await page.fill('#q', `Test ${m}`); await page.click('#start');
       for (let i = 0; i < 6; i++) {
         if (m === 'coins') { await page.click('#toss'); await page.waitForTimeout(650); }
         else if (m === 'yarrow') await page.click('#divide');
-        else await page.click('[data-v="7"]');
+        else if (m === 'self-coins') { for (let k = 0; k < 3; k++) await page.click(`[data-coin="${k}"]`); await page.click('#add-coins'); }
+        else if (m === 'self-yarrow') {
+          // A wrong count is caught first, then three valid rounds: 1+1+3 = 5, then 1+1+2 = 4 twice.
+          if (i === 0) { await page.click('[data-rem="l1"]'); await page.click('[data-rem="r1"]'); await page.click('#y-next');
+            if (!(await page.locator('.error').count())) { failed = true; console.error(`✗ ${platform}: wrong yarrow count not caught`); } }
+          for (const [l, r] of [[1, 3], [1, 2], [1, 2]]) { await page.click(`[data-rem="l${l}"]`); await page.click(`[data-rem="r${r}"]`); await page.click('#y-next'); }
+        } else await page.click('[data-v="7"]');
       }
       await page.waitForTimeout(150);
       if (!(await page.evaluate(() => location.hash.startsWith('#/reading/')))) { failed = true; console.error(`✗ ${platform}: ${m} cast did not open a reading`); }
     }
     if (errors.length) { failed = true; console.error(`✗ ${platform}: ${[...new Set(errors)].join('; ')}`); }
-    else console.log(`✓ ${platform}: all ${routes.length} screens and 3 casts work without errors`);
+    else console.log(`✓ ${platform}: all ${routes.length} screens and 6 casting methods work without errors`);
     await ctx.close();
   }
   await browser.close(); server.close();

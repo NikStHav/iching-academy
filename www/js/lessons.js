@@ -10,7 +10,7 @@ export const LESSONS = [
 <li>Later commentaries called the <b>Ten Wings</b> (十翼), traditionally linked to Confucius. They add the <b>Image</b> (象) – a picture built from the two trigrams – and much of the philosophy.</li></ul>
 <h3>How is it used?</h3>
 <p>Traditionally you ask a question, then <b>cast</b> a hexagram with coins or yarrow stalks. The texts are read as a mirror for the situation: not as a fixed prediction, but as a description of the forces at work and the attitude that fits them.</p>
-<p class="tip">This app teaches the I Ching step by step: lines → trigrams → hexagrams → casting → reading. You can cast a hexagram any time in the <b>Cast</b> tab – each reading is a lesson too.</p>
+<p class="tip">This app teaches the I Ching step by step. In the next lesson you cast your first hexagram yourself – with coins, stalks or marbles – and the app explains what you threw. Then come the building blocks: lines → trigrams → hexagrams → reading.</p>
 <p class="note">The I Ching is a classic of Chinese philosophy and culture. Use it for reflection – it is no substitute for professional advice.</p>`,
     quiz: [
       { q: 'How many hexagrams are there in the I Ching?', opts: ['8', '24', '64', '384'], a: 2, ex: 'Six lines, each yin or yang: 2⁶ = 64 hexagrams.' },
@@ -18,11 +18,45 @@ export const LESSONS = [
       { q: 'Which part was added later by the commentaries (the Ten Wings)?', opts: ['The hexagram names', 'The line texts', 'The Image', 'The Judgments'], a: 2, ex: 'The Image (象) comes from the Ten Wings commentaries.' },
     ] },
 
+  { id: 'firstcast', level: 'Foundations', zh: '起卦', title: 'Cast your first hexagram by hand', summary: 'Three coins, a question and a piece of paper – step by step',
+    body: `<p>The best way to learn the I Ching is to use it. In this lesson you cast a real hexagram with your own hands. The app then turns what you threw into a reading, and the following lessons explain step by step what you see.</p>
+<h3>What you need</h3>
+<ul><li><b>Three coins</b> of the same kind – any coins work. Traditionally Chinese coins with a square hole are used.</li>
+<li>A <b>piece of paper and a pen</b> to note each line.</li>
+<li>A quiet moment and a <b>question</b>.</li></ul>
+<p class="note">Other traditional tools: <b>50 yarrow stalks</b> (or wooden skewers) for the oldest method, or <b>16 marbles</b> in four colours. The app guides you through both too – see the lessons “The yarrow stalk method” and “Casting with three coins”.</p>
+<h3>Step by step</h3>
+<ol class="how-to">
+<li><b>Settle.</b> Sit down, breathe calmly for a minute and let everyday thoughts go.</li>
+<li><b>Ask.</b> Write your question down. Open questions work best: “What should I keep in mind about …?” rather than “Will I …, yes or no?”</li>
+<li><b>Choose heads and tails.</b> Decide which side of your coins counts as heads (yang, worth <b>3</b>) and which as tails (yin, worth <b>2</b>). Keep it the same for the whole cast.</li>
+<li><b>Toss all three coins</b> while you keep the question in mind, and add up the values: the total is always 6, 7, 8 or 9.</li>
+<li><b>Draw the line</b> on your paper: 7 or 9 is a solid line ━━━, 6 or 8 a broken line ━ ━. Mark 9 with ○ and 6 with × – these are <b>changing lines</b>.</li>
+<li><b>Repeat five more times.</b> Each new line goes <b>above</b> the previous one: the first toss is the bottom line, the sixth toss the top line.</li>
+<li><b>Enter it in the app</b> – or enter each toss as you go. The app shows your hexagram, tells you which text matters most and gives the reading.</li></ol>
+<div data-diagram="coins"></div>
+<h3>Example notes</h3>
+<p>Six tosses, written from the bottom up – the paper is read upwards, just like the hexagram:</p>
+<div class="paper">6th toss  3+2+2 = 7  ━━━
+5th toss  2+2+2 = 6  ━ ━ ×
+4th toss  3+3+2 = 8  ━ ━
+3rd toss  3+3+2 = 8  ━ ━
+2nd toss  3+3+3 = 9  ━━━ ○
+1st toss  3+2+2 = 7  ━━━</div>
+<p>This is hexagram <a href="#/hex/41">41 Decrease</a> with changing lines 2 and 5, which turns into <a href="#/hex/42">42 Increase</a>.</p>
+<p><a class="btn block" href="#/cast/self-coins">✋ Cast now with your own coins</a></p>
+<p class="tip">Don’t worry if you don’t understand the reading yet. Keep it in your journal – after the next lessons you will read it with new eyes.</p>`,
+    quiz: [
+      { q: 'Heads counts 3 and tails 2. What is 3 + 3 + 2?', opts: ['7 – young yang', '8 – young yin', '9 – old yang', '6 – old yin'], a: 1, ex: '3 + 3 + 2 = 8: a broken line that does not change.' },
+      { q: 'Where does the line from your first toss go?', opts: ['At the top', 'At the bottom', 'In the middle', 'Anywhere'], a: 1, ex: 'The first toss is line 1, the bottom line. Each new line goes on top.' },
+      { q: 'Which totals give changing lines?', opts: ['7 and 8', '6 and 9', '6 and 7', 'Only 9'], a: 1, ex: '6 (old yin, ×) and 9 (old yang, ○) change into their opposites.' },
+    ] },
+
   { id: 'lines', level: 'Foundations', zh: '陰陽', title: 'Yin and yang lines', summary: 'The two kinds of line and how to read them from the bottom up',
     body: `<p>Everything in the I Ching is built from just two kinds of line:</p>
 <div data-diagram="yin-yang"></div>
-<ul><li><b>Yang</b> (陽) – a solid line ⚊: firm, active, bright, creative, moving outward.</li>
-<li><b>Yin</b> (陰) – a broken line ⚋: soft, receptive, dark, nourishing, moving inward.</li></ul>
+<ul><li><b>Yang</b> (陽) – a solid line ━━━: firm, active, bright, creative, moving outward.</li>
+<li><b>Yin</b> (陰) – a broken line ━ ━: soft, receptive, dark, nourishing, moving inward.</li></ul>
 <p>Yin and yang are not “bad” and “good”. They need each other, and each turns into the other at its extreme – like day into night and night into day.</p>
 <h3>Reading from the bottom up</h3>
 <p>Lines are <b>always counted from the bottom</b>. Line 1 is at the bottom, line 6 at the top. A hexagram grows like a plant: from the ground upwards. The bottom line is the beginning of a situation, the top line its end.</p>
@@ -152,7 +186,8 @@ export const LESSONS = [
 <tr><td>8 (3+3+2)</td><td>Young yin – broken</td><td>3 in 8</td></tr>
 <tr><td>9 (3+3+3)</td><td>Old yang – solid, <b>changing</b> ○</td><td>1 in 8</td></tr></table>
 <p><b>Young</b> lines (7 and 8) are stable. <b>Old</b> lines (6 and 9) have reached their extreme and are about to turn into their opposite: old yang becomes yin, old yin becomes yang. These <b>changing lines</b> are the most important part of a reading.</p>
-<p class="tip">Why 6–9? The numbers come from the yarrow-stalk method (next lesson): 9 and 7 are odd (yang), 8 and 6 even (yin).</p>`,
+<p class="tip">Why 6–9? The numbers come from the yarrow-stalk method (next lesson): 9 and 7 are odd (yang), 8 and 6 even (yin).</p>
+<p><a class="btn secondary block" href="#/cast/self-coins">✋ Cast with your own coins</a></p>`,
     quiz: [
       { q: 'Three heads (3+3+3) give …', opts: ['Young yang (7)', 'Old yang (9)', 'Old yin (6)', 'Young yin (8)'], a: 1, ex: '3+3+3 = 9, old yang – a changing solid line.' },
       { q: 'Which lines are changing lines?', opts: ['7 and 8', '6 and 9', '6 and 7', '8 and 9'], a: 1, ex: 'Old yin (6) and old yang (9) change into their opposites.' },
@@ -170,11 +205,15 @@ export const LESSONS = [
 <table><tr><th>Line</th><th>Coins</th><th>Yarrow</th></tr>
 <tr><td>6 old yin</td><td>2/16</td><td>1/16</td></tr><tr><td>7 young yang</td><td>6/16</td><td>5/16</td></tr>
 <tr><td>8 young yin</td><td>6/16</td><td>7/16</td></tr><tr><td>9 old yang</td><td>2/16</td><td>3/16</td></tr></table>
-<p>With yarrow, yang changes more easily than yin (3/16 vs 1/16) – yin is the more stable force. The coins treat both the same. The app simulates both methods; with the yarrow method it shows you every round.</p>`,
+<p>With yarrow, yang changes more easily than yin (3/16 vs 1/16) – yin is the more stable force. The coins treat both the same.</p>
+<h3>Sixteen marbles: the yarrow odds made quick</h3>
+<p>Put 16 marbles in a bag: <b>1</b> of one colour (old yin, 6), <b>3</b> of a second colour (old yang, 9), <b>5</b> of a third (young yang, 7) and <b>7</b> of a fourth (young yin, 8). Draw one without looking, note it, put it back and shake – six times. This gives exactly the yarrow probabilities in a couple of minutes.</p>
+<div class="row"><a class="btn secondary" href="#/cast/self-yarrow">✋ Guided cast with stalks</a><a class="btn secondary" href="#/cast/self-marbles">✋ Cast with marbles</a></div>
+<p class="help">With your own stalks, the app talks you through every round and checks your counting. The app can also simulate the stalks for you.</p>`,
     quiz: [
       { q: 'How many yarrow stalks are actually used?', opts: ['50', '49', '64', '36'], a: 1, ex: 'Of 50 stalks, one is set aside; 49 are used.' },
       { q: 'With yarrow, which changing line is rarer?', opts: ['Old yang (9)', 'Old yin (6)', 'Both equal', 'Neither changes'], a: 1, ex: 'Old yin has a chance of 1/16, old yang 3/16.' },
-      { q: 'If 36 stalks remain after three rounds, the line is …', opts: ['6', '7', '8', '9'], a: 3, ex: '36 ÷ 4 = 9, old yang.' },
+      { q: 'In the 16-marble method, how many marbles stand for old yin?', opts: ['1', '3', '5', '7'], a: 0, ex: '1 of 16 – the same 1/16 chance as with yarrow stalks.' },
     ] },
 
   { id: 'changing', level: 'Casting & reading', zh: '變卦', title: 'Changing lines and the relating hexagram', summary: 'Where you are and where things are going – and which texts to read',

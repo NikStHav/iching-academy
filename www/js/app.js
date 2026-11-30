@@ -80,11 +80,33 @@ function saveReading(c) {
   return r.id;
 }
 
+// Methods: the app casts (coins, yarrow) or the practitioner casts by hand and enters what they see.
+const METHODS = {
+  coins: { caster: 'app', name: 'Three coins', label: 'Three coins (cast by the app)' },
+  yarrow: { caster: 'app', name: 'Yarrow stalks', label: 'Yarrow stalks (cast by the app)' },
+  'self-coins': { caster: 'self', name: 'Three coins', label: 'My own coins' },
+  'self-yarrow': { caster: 'self', name: 'Yarrow stalks', label: 'My own yarrow stalks' },
+  'self-marbles': { caster: 'self', name: '16 marbles', label: 'My own marbles' },
+  manual: { caster: 'self', name: 'I know the numbers', label: 'My own cast' },
+};
+const METHOD_HELP = {
+  coins: 'The app tosses three coins six times. Quick, and the most common method today.',
+  yarrow: 'The app simulates the classic method round by round. Old yang changes more often than old yin.',
+  'self-coins': 'Toss three real coins six times. For each toss, tap what you see – the app adds up the line and builds the hexagram from the bottom.',
+  'self-yarrow': 'Work with 50 real stalks (or skewers). The app talks you through the three rounds of each line and checks your counting.',
+  'self-marbles': 'Draw from a bag of 16 marbles in four colours – the same odds as the yarrow stalks, in a fraction of the time.',
+  manual: 'You already know each line’s value (6, 7, 8 or 9) – for example from a cast written on paper.',
+};
+const YARROW_STEP = ['Hold the 49 stalks. Divide them at random into two heaps, left and right.',
+  'Gather the stalks that are left ({s}) and divide them again at random into two heaps.',
+  'Gather the stalks that are left ({s}) and divide them one last time into two heaps.'];
+
 function castView() {
   const c = castState;
   const n = c.values.length;
-  const prog = `<div class="cast-build">${c.values.length ? linesSvg(c.values, { w: 150 }) : ''}${Array.from({ length: 6 - n }).map(() => '<div class="ghost-line"></div>').join('')}</div>`;
-  const stepTxt = n < 6 ? t('Line {n} of 6 – built from the bottom up', { n: n + 1 }) : '';
+  const prog = `<div class="cast-build">${c.values.length ? linesSvg(c.values, { w: 150 }) : ''}${Array.from({ length: 6 - n }).map((_, i) => `<div class="ghost-line ${i === 0 ? 'next' : ''}"></div>`).join('')}</div>`;
+  const stepTxt = n < 6 ? `<b>${t('Line {n} of 6', { n: n + 1 })}</b> – ${t(n === 0 ? 'the bottom line; the hexagram is built upwards' : 'goes on top of the lines you already have')}` : '';
+  const self = METHODS[c.method].caster === 'self';
   let controls = '';
   if (c.method === 'coins') controls = `<div class="coins big" id="coins">${(c.lastCoins || [0, 0, 0]).map((x) => `<span class="coin ${x === 3 ? 'heads' : x === 2 ? 'tails' : ''}">${x === 3 ? t('heads') : x === 2 ? t('tails') : '?'}</span>`).join('')}</div>
       ${c.lastValue ? `<p class="small center">${c.lastCoins.join(' + ')} = <b>${c.lastValue}</b> · ${t(LINE_VALUES[c.lastValue].name)}</p>` : `<p class="small center muted">${t('Heads = 3, tails = 2. Focus on your question and toss.')}</p>`}
@@ -92,10 +114,37 @@ function castView() {
   else if (c.method === 'yarrow') controls = `${c.lastSteps ? `<div class="yarrow-steps small">${c.lastSteps.map((s, i) => `<div>${t('Round {i}', { i: i + 1 })}: ${t('{l} left · {r} right → set aside {x}, {rem} remain', { l: s.left, r: s.right, x: s.removed, rem: s.remaining })}</div>`).join('')}
       <div>${t('{rem} ÷ 4 = {v}', { rem: c.lastSteps[2].remaining, v: c.lastValue })} · <b>${t(LINE_VALUES[c.lastValue].name)}</b></div></div>` : `<p class="small center muted">${t('49 stalks are divided at random three times for each line.')}</p>`}
       <button class="btn block" id="divide">${t('Divide the stalks')}</button>`;
-  else controls = `<p class="small center muted">${t('Enter the line you cast yourself (coins or stalks):')}</p><div class="manual">${[6, 7, 8, 9].map((v) => `<button class="btn secondary" data-v="${v}">${linesSvg([v], { w: 60, cls: 'inline' })}<span><b>${v}</b> ${t(LINE_VALUES[v].name)}</span></button>`).join('')}</div>`;
-  view.innerHTML = `${c.question ? `<p class="question">“${esc(c.question)}”</p>` : ''}<div class="card cast-card">${prog}<p class="center small">${stepTxt}</p>${controls}
-    ${n ? `<button class="btn secondary block" id="undo" style="margin-top:10px">${t('Undo last line')}</button>` : ''}</div>`;
-  const add = (v) => { c.values.push(v); if (c.values.length === 6) { const id = saveReading(c); castState = null; go(`#/reading/${id}`, true); } else castView(); };
+  else if (c.method === 'self-coins') {
+    const sc = c.sc || (c.sc = [0, 0, 0]);
+    const done = sc.every(Boolean), sum = sc.reduce((a, x) => a + x, 0);
+    controls = `<p class="small center">${t('Toss your three coins, then tap each coin to show what landed: heads (3) or tails (2).')}</p>
+      <div class="coins big">${sc.map((x, i) => `<button type="button" class="coin ${x === 3 ? 'heads' : x === 2 ? 'tails' : ''}" data-coin="${i}">${x === 3 ? t('heads') : x === 2 ? t('tails') : t('tap')}</button>`).join('')}</div>
+      <p class="small center ${done ? '' : 'muted'}">${done ? `${sc.join(' + ')} = <b>${sum}</b> → ${linesSvg([sum], { w: 60, cls: 'inline' })} ${t(LINE_VALUES[sum].name)}${LINE_VALUES[sum].changing ? ` – <b>${t('changing')}</b>` : ''}` : t('Heads = the side you choose as “yang” (often the side with characters or the head). Keep it the same for all six tosses.')}</p>
+      <button class="btn block" id="add-coins" ${done ? '' : 'disabled'}>${t('Add line {n}', { n: n + 1 })}</button>`;
+  } else if (c.method === 'self-yarrow') {
+    const y = c.y || (c.y = { stalks: 49, rounds: [], l: 0, r: 0, err: '' });
+    const round = y.rounds.length;
+    const rem = (side) => `<div class="rem-row"><span>${t(side === 'l' ? 'Left heap' : 'Right heap')}</span>${[1, 2, 3, 4].map((k) => `<button type="button" class="chip-btn ${y[side] === k ? 'on' : ''}" data-rem="${side}${k}">${k}</button>`).join('')}</div>`;
+    controls = `<div class="yarrow-guide">
+      ${n === 0 && round === 0 ? `<p class="small">${t('Take 50 stalks and lay one aside – it watches over the cast and is not used again. The other 49 are used for every line.')}</p>` : ''}
+      ${y.rounds.length ? `<div class="yarrow-steps small">${y.rounds.map((r, i) => `<div>${t('Round {i}', { i: i + 1 })}: ${t('set aside {x}, {rem} remain', { x: r.removed, rem: r.remaining })} ✓</div>`).join('')}</div>` : ''}
+      <h4>${t('Round {i} of 3', { i: round + 1 })}</h4>
+      <ol class="small steps"><li>${t(YARROW_STEP[round], { s: y.stalks })}</li>
+        <li>${t('Take one stalk from the right heap and hold it between the fingers of your left hand.')}</li>
+        <li>${t('Count off the left heap in fours. How many are left over? (If it divides evenly, the remainder is 4.)')}</li>
+        <li>${t('Do the same with the right heap.')}</li></ol>
+      ${rem('l')}${rem('r')}
+      ${y.err ? `<p class="small error">${y.err}</p>` : ''}
+      <button class="btn block" id="y-next" ${y.l && y.r ? '' : 'disabled'}>${y.l && y.r ? t('Set aside {x} stalks', { x: 1 + y.l + y.r }) : t('Enter both remainders')}</button></div>`;
+  } else if (c.method === 'self-marbles') controls = `<p class="small center">${t('Draw one marble without looking, note its colour, put it back and shake the bag.')}</p>
+      <div class="manual">${[[6, 'the single marble'], [9, 'one of the 3'], [7, 'one of the 5'], [8, 'one of the 7']].map(([v, w]) => `<button class="btn secondary" data-v="${v}">${linesSvg([v], { w: 60, cls: 'inline' })}<span><b>${t(w)}</b><br>${t(LINE_VALUES[v].name)} (${v})</span></button>`).join('')}</div>`;
+  else controls = `<p class="small center muted">${t('Enter the value of the line you cast:')}</p><div class="manual">${[6, 7, 8, 9].map((v) => `<button class="btn secondary" data-v="${v}">${linesSvg([v], { w: 60, cls: 'inline' })}<span><b>${v}</b> ${t(LINE_VALUES[v].name)}</span></button>`).join('')}</div>`;
+  view.innerHTML = `${c.question ? `<p class="question">“${esc(c.question)}”</p>` : ''}<div class="card cast-card">${c.note ? `<p class="done-note small">✓ ${c.note}</p>` : ''}${prog}<p class="center small">${stepTxt}</p>${controls}
+    ${self && n < 6 ? `<p class="help center">${t('Tip: also draw each line on paper as you go, from the bottom up.')}</p>` : ''}
+    ${n || c.y?.rounds.length ? `<button class="btn secondary block" id="undo" style="margin-top:10px">${t(c.y?.rounds.length ? 'Start this line again' : 'Undo last line')}</button>` : ''}</div>`;
+  c.note = '';
+  const add = (v) => { c.values.push(v); c.sc = undefined; c.y = undefined;
+    if (c.values.length === 6) { const id = saveReading(c); castState = null; go(`#/reading/${id}`, true); } else castView(); };
   $('#toss')?.addEventListener('click', () => {
     const r = tossCoins(rand); c.lastCoins = r.coins; c.lastValue = r.value;
     $('#coins').querySelectorAll('.coin').forEach((el) => el.classList.add('spin'));
@@ -104,7 +153,22 @@ function castView() {
   });
   $('#divide')?.addEventListener('click', () => { const r = yarrowLine(rand); c.lastSteps = r.steps; c.lastValue = r.value; add(r.value); });
   view.querySelectorAll('[data-v]').forEach((b) => b.addEventListener('click', () => add(Number(b.dataset.v))));
-  $('#undo')?.addEventListener('click', () => { c.values.pop(); c.lastCoins = c.lastValue = c.lastSteps = undefined; castView(); });
+  view.querySelectorAll('[data-coin]').forEach((b) => b.addEventListener('click', () => { const i = Number(b.dataset.coin); c.sc[i] = c.sc[i] === 3 ? 2 : 3; castView(); }));
+  $('#add-coins')?.addEventListener('click', () => add(c.sc.reduce((a, x) => a + x, 0)));
+  view.querySelectorAll('[data-rem]').forEach((b) => b.addEventListener('click', () => { c.y[b.dataset.rem[0]] = Number(b.dataset.rem[1]); c.y.err = ''; castView(); }));
+  $('#y-next')?.addEventListener('click', () => {
+    const y = c.y, removed = 1 + y.l + y.r, ok = y.rounds.length === 0 ? [5, 9] : [4, 8];
+    if (!ok.includes(removed)) {
+      y.err = t('{x} doesn’t add up – in this round the held stalk and both remainders always make {a} or {b}. Please count the heaps again.', { x: removed, a: ok[0], b: ok[1] });
+      y.l = y.r = 0; castView(); return;
+    }
+    y.stalks -= removed; y.rounds.push({ removed, remaining: y.stalks }); y.l = y.r = 0;
+    if (y.rounds.length === 3) { const v = y.stalks / 4; c.note = t('Line {n}: {rem} stalks remain, {rem} ÷ 4 = {v} – {name}.', { n: c.values.length + 1, rem: y.stalks, v, name: t(LINE_VALUES[v].name) }); add(v); } else castView();
+  });
+  $('#undo')?.addEventListener('click', () => {
+    if (c.y?.rounds.length) c.y = undefined; else { c.values.pop(); c.sc = undefined; c.y = undefined; }
+    c.lastCoins = c.lastValue = c.lastSteps = undefined; castView();
+  });
 }
 
 function textBlock(n, pos, main) {
@@ -153,25 +217,33 @@ const routes = {
   },
 
   cast(arg) {
-    setTitle(t('Cast a hexagram'), !!castState);
+    setTitle(t('Cast a hexagram'), !!castState || !!METHODS[arg]);
     if (castState && arg === 'go') return castView();
     castState = null;
-    const m = state.settings.method || 'coins';
+    if (METHODS[arg]) { state.settings.method = arg; save('settings'); }
+    let m = METHODS[state.settings.method] ? state.settings.method : 'coins';
     view.innerHTML = `<div class="card"><h2 style="margin-top:0">${t('Ask the I Ching')}</h2>
       <label for="q">${t('Your question (optional)')}</label><textarea id="q" rows="3" maxlength="300" placeholder="${t('e.g. What should I keep in mind about …?')}"></textarea>
       <p class="help">${t('Open questions work best. Take a moment to settle your mind before you start.')}</p>
-      <label>${t('Method')}</label><div class="seg" id="method">${[['coins', t('Three coins')], ['yarrow', t('Yarrow stalks')], ['manual', t('Enter my own')]].map(([k, n]) => `<button type="button" data-m="${k}" class="${k === m ? 'on' : ''}">${n}</button>`).join('')}</div>
+      <label>${t('Who casts?')}</label><div class="seg" id="caster"><button type="button" data-c="self">✋ ${t('I cast myself')}</button><button type="button" data-c="app">📱 ${t('The app casts')}</button></div>
+      <label>${t('Method')}</label><div class="chips" id="method"></div>
       <p class="help" id="m-help"></p>
       <button class="btn block" id="start" style="margin-top:14px">${t('Begin')}</button></div>
       ${state.readings.length ? `<h3>${t('Recent readings')}</h3><div class="list">${state.readings.slice(0, 3).map(readingRow).join('')}</div><p><a href="#/journal">${t('All readings')} ›</a></p>`
-        : `<p class="note">${t('New to this? Lessons 10–12 explain casting and how to read the result.')} <a href="#/lesson/coins">${t('Start here')}</a></p>`}`;
-    const HELP = { coins: t('Six tosses of three coins. Quick and the most common method today.'),
-      yarrow: t('The classic method, simulated round by round. Old yang changes more often than old yin.'),
-      manual: t('You cast with your own coins or stalks; the app records the lines and gives the reading.') };
-    const setM = (k) => { state.settings.method = k; save('settings'); view.querySelectorAll('[data-m]').forEach((b) => b.classList.toggle('on', b.dataset.m === k)); $('#m-help').textContent = HELP[k]; };
-    setM(m);
-    $('#method').addEventListener('click', (e) => { const b = e.target.closest('[data-m]'); if (b) setM(b.dataset.m); });
-    $('#start').addEventListener('click', () => { castState = { method: state.settings.method || 'coins', question: $('#q').value, values: [] }; go('#/cast/go'); });
+        : `<p class="note">${t('Casting for the first time? The lesson “Cast your first hexagram by hand” walks you through it.')} <a href="#/lesson/firstcast">${t('Open the lesson')}</a></p>`}`;
+    const draw = () => {
+      const caster = METHODS[m].caster;
+      view.querySelectorAll('[data-c]').forEach((b) => b.classList.toggle('on', b.dataset.c === caster));
+      $('#method').innerHTML = Object.entries(METHODS).filter(([, x]) => x.caster === caster).map(([k, x]) => `<button type="button" class="chip-btn ${k === m ? 'on' : ''}" data-m="${k}">${t(x.name)}</button>`).join('');
+      $('#m-help').textContent = t(METHOD_HELP[m]);
+      state.settings.method = m; save('settings');
+    };
+    draw();
+    $('#caster').addEventListener('click', (e) => { const b = e.target.closest('[data-c]'); if (!b || METHODS[m].caster === b.dataset.c) return;
+      m = b.dataset.c === 'self' ? (state.settings.lastSelf || 'self-coins') : (state.settings.lastApp || 'coins'); draw(); });
+    $('#method').addEventListener('click', (e) => { const b = e.target.closest('[data-m]'); if (!b) return; m = b.dataset.m;
+      state.settings[METHODS[m].caster === 'self' ? 'lastSelf' : 'lastApp'] = m; draw(); });
+    $('#start').addEventListener('click', () => { castState = { method: m, question: $('#q').value, values: [] }; go('#/cast/go'); });
   },
 
   reading(id) {
@@ -181,7 +253,7 @@ const routes = {
     const p = primaryOf(r.values), rel = relatingOf(r.values), ch = changingLines(r.values);
     const f = readingFocus(r.values);
     const up = TRIGRAM_BY_KEY[HEXAGRAMS[p].upper], lo = TRIGRAM_BY_KEY[HEXAGRAMS[p].lower];
-    view.innerHTML = `${r.question ? `<p class="question">“${esc(r.question)}”</p>` : ''}<p class="small muted center">${fmtDate(r.created)} · ${t({ coins: 'Three coins', yarrow: 'Yarrow stalks', manual: 'Own cast' }[r.method] || 'Three coins')}</p>
+    view.innerHTML = `${r.question ? `<p class="question">“${esc(r.question)}”</p>` : ''}<p class="small muted center">${fmtDate(r.created)} · ${t((METHODS[r.method] || METHODS.coins).label)}</p>
       <div class="card reading-head"><div class="dg-row dg-center">
         <a class="dg-cap" href="#/hex/${p}">${hexSvg(p, { w: 100, values: r.values })}<b>${hexTitle(p)}</b><span class="zh">${HEXAGRAMS[p].zh} ${HEXAGRAMS[p].py}</span></a>
         ${ch.length ? `<span class="arrow">→</span><a class="dg-cap" href="#/hex/${rel}">${hexSvg(rel, { w: 100 })}<b>${hexTitle(rel)}</b><span class="zh">${HEXAGRAMS[rel].zh} ${HEXAGRAMS[rel].py}</span></a>` : ''}</div>
