@@ -22,7 +22,16 @@ An offline app for Android and iPhone for learning the **I Ching (易經, Book o
 - **Journal**: every reading with its question, date and your notes.
 - **Hexagram of the day** on the Learn screen (the same for everyone on a given day – a study prompt, not a reading).
 - **Backup**: export/import readings and progress as a JSON file (Settings).
-- Fully offline, no tracking, no internet permission on Android, light and dark mode, three text sizes.
+- Fully offline, no tracking, light and dark mode, three text sizes.
+- **Premium** (one-time in-app purchase, product ID `iching_premium`, about €4.99; set in `www/js/premium.js`):
+  - **Free:** lessons 1–7, casting with every method, the summary, Judgment and main line of every reading,
+    all 64 hexagrams with name, trigrams, summary and Judgment, the Trigrams and Names quizzes, a journal of 10 readings.
+  - **Premium:** lessons 8–17, the full reading (Image, all changing lines, relating and nuclear hexagram), the
+    Image, line texts and related hexagrams of all 64 hexagrams, all quiz categories, an unlimited journal and backup.
+  - StoreKit 2 / Google Play Billing via `@capgo/native-purchases`, no server. The CI debug APK has Premium unlocked
+    (`TEST_BUILD`); in a desktop browser "Unlock Premium" simulates the purchase (reset with `localStorage.clear()`).
+  - Store setup: create the non-consumable product `iching_premium` in Play Console and App Store Connect, as in the
+    in-app purchase sections of BaZi Academy's `PLAY_STORE.md` and `APP_STORE.md`.
 - **Language:** English for now. The i18n layer is the same as BaZi Academy's (`t('…')` in `www/js/i18n.js`), so
   German and Spanish can be added the same way.
 
@@ -90,7 +99,7 @@ push, and a signed `.aab` once the secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_K
 `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD` are set. `.github/workflows/ios.yml` builds for the simulator and
 uploads to TestFlight once `APPSTORE_API_PRIVATE_KEY`, `APPSTORE_API_KEY_ID`, `APPSTORE_API_ISSUER_ID` and
 `APPLE_TEAM_ID` are set. The publishing steps are the ones in BaZi Academy's `PLAY_STORE.md` and `APP_STORE.md`
-(use the app ID `app.ichingacademy`, and skip the in-app purchase sections – the app is free).
+(use the app ID `app.ichingacademy` and the product ID `iching_premium`).
 
 ## Website (web version)
 
@@ -111,7 +120,8 @@ service worker so it works offline. Publish with Settings → Pages → Source *
   • All 64 hexagrams with plain-language Judgment, Image and line texts
   • A journal for your questions and notes
   • Endless quizzes to practise
-  • Free, offline, no account, no tracking
+  • Free to try – unlock everything once with Premium, no subscription
+  • Offline, no account, no tracking
 
 ## Open points
 

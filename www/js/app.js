@@ -14,6 +14,7 @@ import { PUBLISHER } from './publisher.js';
 import { STORE_LINKS } from './store-links.js';
 import { makeBackup, validateBackup, mergeBackup } from './backup.js';
 import { shareText, shareTextFile } from './share.js';
+import * as premium from './premium.js';
 
 // ---------- storage ----------
 const store = {
@@ -194,12 +195,14 @@ const routes = {
       <p>${done === LESSONS.length ? t('Course complete! Keep practising with readings and the quiz.') : t('{done} of {n} lessons completed.', { done, n: LESSONS.length })}</p>
       <div class="progress"><i style="width:${(done / LESSONS.length) * 100}%"></i></div>
       ${next ? `<a class="btn gold" style="margin-top:14px" href="#/lesson/${next.id}">${done ? t('Continue') : t('Start')}: ${next.title}</a>` : ''}</div>
+      ${premium.isPremium() ? '' : `<a class="card premium-banner" href="#/premium"><span class="pb-icon">✦</span><span><b>${premium.WEB ? t('Get the app') : t('Premium')}</b> · ${t('all {n} lessons, full readings and all 64 hexagram texts', { n: LESSONS.length })}</span><span class="go">›</span></a>`}
       <a class="card daily" href="#/hex/${d}">${hexSvg(d, { w: 54 })}<span><span class="lvl">${t('Hexagram of the day')}</span><div class="t"><b>${d}</b> ${HEXAGRAMS[d].name} <span class="zh">${HEXAGRAMS[d].zh}</span></div><div class="s">${TEXTS[d].brief}</div></span></a>
       ${LEVELS.map((lvl) => { const group = LESSONS.filter((l) => l.level === lvl); const gd = group.filter((l) => state.done[l.id]).length;
         return `<div class="lvl-head"><h3>${t(lvl)}</h3><span class="small muted">${t('{done} of {n}', { done: gd, n: group.length })}</span></div>
         <div class="list">${group.map((l) => { const i = LESSONS.indexOf(l);
-          return `<a class="card lesson-item ${state.done[l.id] ? 'done' : ''} ${next && l.id === next.id ? 'here' : ''}" href="#/lesson/${l.id}"><span class="badge">${state.done[l.id] ? '✓' : l.zh.slice(0, 2)}</span>
-          <span><span class="lvl">${t('Lesson {n}', { n: i + 1 })}</span><div class="t">${l.title}</div><div class="s">${l.summary}</div></span></a>`; }).join('')}</div>`; }).join('')}
+          const lock = premium.lessonIsLocked(i);
+          return `<a class="card lesson-item ${state.done[l.id] ? 'done' : ''} ${next && l.id === next.id ? 'here' : ''} ${lock ? 'locked' : ''}" href="#/lesson/${l.id}"><span class="badge">${lock ? '🔒' : state.done[l.id] ? '✓' : l.zh.slice(0, 2)}</span>
+          <span><span class="lvl">${t('Lesson {n}', { n: i + 1 })}${lock ? ' · Premium' : ''}</span><div class="t">${l.title}</div><div class="s">${l.summary}</div></span></a>`; }).join('')}</div>`; }).join('')}
       <a class="card about-link" href="#/about"><span>⚙︎</span><span><b>${t('Settings, support & backup')}</b><br><span class="small muted">${t('Appearance, text size, backup and legal notice')}</span></span><span class="go">›</span></a>`;
   },
 
@@ -209,6 +212,11 @@ const routes = {
     if (!l) return go('#/learn', true);
     setTitle(l.title, true);
     const next = LESSONS[idx + 1];
+    if (premium.lessonIsLocked(idx)) {
+      view.innerHTML = `<div class="lvl small">${t('LESSON {n}', { n: idx + 1 })} · ${t(l.level).toUpperCase()} · PREMIUM</div>
+        <h2>${l.title} <span class="zh accent">${l.zh}</span></h2><p>${l.summary}</p>${paywallCard(t('This lesson is part of Premium.'))}`;
+      bindPaywall(); return;
+    }
     view.innerHTML = `<article class="lesson-body"><div class="lvl small">${t('LESSON {n}', { n: idx + 1 })} · ${t(l.level).toUpperCase()}</div>
       <h2>${l.title} <span class="zh accent">${l.zh}</span></h2>${l.body}</article>
       <div class="card"><h3 style="margin-top:0">${t('Check yourself')}</h3><div id="lq"></div></div>
@@ -230,7 +238,8 @@ const routes = {
       <label>${t('Who casts?')}</label><div class="seg" id="caster"><button type="button" data-c="self">✋ ${t('I cast myself')}</button><button type="button" data-c="app">📱 ${t('The app casts')}</button></div>
       <label>${t('Method')}</label><div class="chips" id="method"></div>
       <p class="help" id="m-help"></p>
-      <button class="btn block" id="start" style="margin-top:14px">${t('Begin')}</button></div>
+      ${premium.journalFull(state.readings.length) ? `<p class="note" style="margin-top:14px">${t('Your journal is full ({n} readings in the free version). Delete an old reading in the journal, or unlock Premium for an unlimited journal.', { n: premium.FREE_READINGS })}</p>${paywallCard(t('Unlimited journal with Premium'))}`
+        : `<button class="btn block" id="start" style="margin-top:14px">${t('Begin')}</button>`}</div>
       ${state.readings.length ? `<h3>${t('Recent readings')}</h3><div class="list">${state.readings.slice(0, 3).map(readingRow).join('')}</div><p><a href="#/journal">${t('All readings')} ›</a></p>`
         : `<p class="note">${t('Casting for the first time? The lesson “Cast your first hexagram by hand” walks you through it.')} <a href="#/lesson/firstcast">${t('Open the lesson')}</a></p>`}`;
     const draw = () => {
@@ -262,7 +271,8 @@ const routes = {
         const q = $('#q'); q.value = b.dataset.ex.replace('…', '').replace(/\s+\?$/, ' ').trimStart(); closeSheet(); q.focus();
         q.setSelectionRange(q.value.length, q.value.length); q.dispatchEvent(new Event('input')); }));
     });
-    $('#start').addEventListener('click', () => { castState = { method: m, question: $('#q').value, values: [] }; go('#/cast/go'); });
+    bindPaywall();
+    $('#start')?.addEventListener('click', () => { castState = { method: m, question: $('#q').value, values: [] }; go('#/cast/go'); });
   },
 
   reading(id) {
@@ -271,6 +281,7 @@ const routes = {
     setTitle(t('Reading'), true);
     const p = primaryOf(r.values), rel = relatingOf(r.values), ch = changingLines(r.values);
     const f = readingFocus(r.values);
+    const full = premium.isPremium();
     const up = TRIGRAM_BY_KEY[HEXAGRAMS[p].upper], lo = TRIGRAM_BY_KEY[HEXAGRAMS[p].lower];
     view.innerHTML = `${r.question ? `<p class="question">“${esc(r.question)}”</p>` : ''}<p class="small muted center">${fmtDate(r.created)} · ${t((METHODS[r.method] || METHODS.coins).label)}</p>
       <div class="card reading-head"><div class="dg-row dg-center">
@@ -278,16 +289,19 @@ const routes = {
         ${ch.length ? `<span class="arrow">→</span><a class="dg-cap" href="#/hex/${rel}">${hexSvg(rel, { w: 100 })}<b>${hexTitle(rel)}</b><span class="zh">${HEXAGRAMS[rel].zh} ${HEXAGRAMS[rel].py}</span></a>` : ''}</div>
         <p class="small center muted">${up.nature} ${t('over')} ${lo.nature}${ch.length ? ` · ${t('changing lines')}: ${ch.join(', ')}` : ` · ${t('no changing lines')}`}</p></div>
       <div class="card"><h3 style="margin-top:0">${t('In brief')}</h3><p><b>${HEXAGRAMS[p].name}:</b> ${TEXTS[p].brief}</p>${ch.length ? `<p><b>→ ${HEXAGRAMS[rel].name}:</b> ${TEXTS[rel].brief}</p>` : ''}
-        <p class="small muted">${t(RULE_TEXT[f.rule])}</p>${f.focus.map((x) => textBlock(x.hex, x.line, x.main)).join('')}</div>
-      <div class="card"><h3 style="margin-top:0">${hexTitle(p)} <span class="zh">${HEXAGRAMS[p].zh}</span></h3>
+        <p class="small muted">${t(RULE_TEXT[f.rule])}</p>${f.focus.filter((x) => full || x.main).map((x) => textBlock(x.hex, x.line, x.main)).join('')}</div>
+      ${full ? `<div class="card"><h3 style="margin-top:0">${hexTitle(p)} <span class="zh">${HEXAGRAMS[p].zh}</span></h3>
         <h4>${t('Judgment')}</h4><p>${TEXTS[p].judgment}</p><h4>${t('Image')}</h4><p>${TEXTS[p].image}</p>
         ${ch.length ? `<h4>${t('Changing lines')}</h4>${ch.map((pos) => `<div class="line-item"><b>${lineLabel(p, pos)}</b><p>${lineText(p, pos)}</p></div>`).join('')}${ch.length === 6 && TEXTS[p].use ? `<div class="line-item"><b>${lineLabel(p, 7)}</b><p>${TEXTS[p].use}</p></div>` : ''}` : ''}</div>
       ${ch.length ? `<div class="card"><h3 style="margin-top:0">→ ${hexTitle(rel)} <span class="zh">${HEXAGRAMS[rel].zh}</span></h3><p class="small muted">${t('Where things are heading.')}</p>
         <h4>${t('Judgment')}</h4><p>${TEXTS[rel].judgment}</p><h4>${t('Image')}</h4><p>${TEXTS[rel].image}</p></div>` : ''}
-      <div class="card"><h3 style="margin-top:0">${t('Going deeper')}</h3>${hexRow(nuclearOf(p), t('Nuclear hexagram – what works beneath the surface'))}</div>
+      <div class="card"><h3 style="margin-top:0">${t('Going deeper')}</h3>${hexRow(nuclearOf(p), t('Nuclear hexagram – what works beneath the surface'))}</div>`
+      : `<div class="card"><h4 style="margin-top:0">${t('Judgment')} · ${hexTitle(p)}</h4><p>${TEXTS[p].judgment}</p></div>
+        ${paywallCard(t('See the full reading'), t('The Image, every changing line, the relating hexagram in full and the nuclear hexagram – the whole picture of your answer.'))}`}
       <div class="card"><h3 style="margin-top:0">${t('Your notes')}</h3><textarea id="notes" rows="5" maxlength="5000" placeholder="${t('First thoughts, what happened later …')}">${esc(r.notes)}</textarea><p class="help" id="saved-hint">${t('Saved automatically on this device.')}</p></div>
       <div class="row"><button class="btn secondary" id="share">${t('Share')}</button><button class="btn secondary" id="del">${t('Delete')}</button></div>
       <p><a class="btn block" href="#/cast" style="margin-top:12px">${t('New reading')}</a></p>`;
+    bindPaywall();
     $('#notes').addEventListener('input', (e) => { r.notes = e.target.value; save('readings'); });
     $('#share').addEventListener('click', async () => { const res = await shareText(t('My I Ching reading'), readingText(r)); if (res === 'copied') alert(t('Copied to the clipboard.')); });
     $('#del').addEventListener('click', () => { if (confirm(t('Delete this reading?'))) { state.readings = state.readings.filter((x) => x.id !== r.id); save('readings'); go('#/journal', true); } });
@@ -320,6 +334,7 @@ const routes = {
     const n = Number(arg);
     if (!(n >= 1 && n <= 64)) return go('#/hexagrams', true);
     const h = HEXAGRAMS[n], x = TEXTS[n];
+    const full = premium.isPremium();
     setTitle(hexTitle(n), true);
     const rel = [[t('Pair partner'), partnerOf(n), t('the other half of its King Wen pair')], [t('Inverse'), inverseOf(n), t('upside down – the other side’s view')],
       [t('Opposite'), oppositeOf(n), t('every line changed – the shadow side')], [t('Nuclear'), nuclearOf(n), t('lines 2–5 – the inner core')]];
@@ -328,34 +343,57 @@ const routes = {
       <div class="chips">${x.kw.map((k) => `<span class="chip">${k}</span>`).join('')}</div></div></div>
       <div class="tri-pair"><button class="tri-card" data-tri="${h.upper}">${trigramSvg(h.upper, { w: 38 })}<span><span class="small muted">${t('Upper')}</span><br><b>${triName(h.upper)}</b></span></button>
         <button class="tri-card" data-tri="${h.lower}">${trigramSvg(h.lower, { w: 38 })}<span><span class="small muted">${t('Lower')}</span><br><b>${triName(h.lower)}</b></span></button></div>
-      <div class="card"><p class="brief">${x.brief}</p><h4>${t('Judgment')}</h4><p>${x.judgment}</p><h4>${t('Image')}</h4><p>${x.image}</p></div>
-      <div class="card"><h3 style="margin-top:0">${t('The lines')}</h3><p class="help">${t('From the top line down. Tap a line for its position.')}</p>
+      <div class="card"><p class="brief">${x.brief}</p><h4>${t('Judgment')}</h4><p>${x.judgment}</p>${full ? `<h4>${t('Image')}</h4><p>${x.image}</p>` : ''}</div>
+      ${full ? `<div class="card"><h3 style="margin-top:0">${t('The lines')}</h3><p class="help">${t('From the top line down. Tap a line for its position.')}</p>
         ${[6, 5, 4, 3, 2, 1].map((pos) => `<button class="line-item btnlike" data-pos="${pos}">${linesSvg([h.lines[pos - 1]], { w: 44, cls: 'inline' })}<span><b>${lineLabel(n, pos)}</b><br>${x.lines[pos - 1]}</span></button>`).join('')}
         ${x.use ? `<div class="line-item"><span><b>${lineLabel(n, 7)}</b><br>${x.use}</span></div>` : ''}</div>
-      <div class="card"><h3 style="margin-top:0">${t('Related hexagrams')}</h3>${rel.map(([lbl, m, sub]) => hexRow(m, `<b>${lbl}</b> – ${sub}`, 40)).join('')}</div>
+      <div class="card"><h3 style="margin-top:0">${t('Related hexagrams')}</h3>${rel.map(([lbl, m, sub]) => hexRow(m, `<b>${lbl}</b> – ${sub}`, 40)).join('')}</div>`
+      : paywallCard(t('The full hexagram'), t('The Image, all six line texts with their positions, and the related hexagrams – for all 64 hexagrams.'))}
       <div class="row"><a class="btn secondary" href="#/hex/${n === 1 ? 64 : n - 1}">‹ ${n === 1 ? 64 : n - 1}</a><a class="btn secondary" href="#/hex/${n === 64 ? 1 : n + 1}">${n === 64 ? 1 : n + 1} ›</a></div>`;
     view.querySelectorAll('[data-tri]').forEach((b) => b.addEventListener('click', () => trigramSheet(b.dataset.tri)));
     view.querySelectorAll('[data-pos]').forEach((b) => b.addEventListener('click', () => lineSheet(n, Number(b.dataset.pos))));
-    $('#hfig').addEventListener('click', (e) => { const g = e.target.closest('[data-line]'); if (g) lineSheet(n, Number(g.dataset.line)); });
+    $('#hfig').addEventListener('click', (e) => { const g = e.target.closest('[data-line]'); if (!g) return; if (full) lineSheet(n, Number(g.dataset.line)); else go('#/premium'); });
+    bindPaywall();
   },
 
   quiz(cat) {
     if (cat && CATEGORIES.some((c) => c.id === cat)) {
       const c = CATEGORIES.find((x) => x.id === cat);
       setTitle(c.name, true);
+      if (premium.quizIsLocked(cat)) { view.innerHTML = paywallCard(t('This quiz is part of Premium.')); bindPaywall(); return; }
       view.innerHTML = '<div class="card" id="qz"></div>';
       runQuiz($('#qz'), makeRound(cat, 10), (score) => { if (score > (state.best[cat] || 0)) { state.best[cat] = score; save('best'); } });
       return;
     }
     setTitle(t('Quiz'));
-    view.innerHTML = `<p class="muted">${t('Ten questions per round, new ones every time.')}</p><div class="cat-grid">${CATEGORIES.map((c) => `<button class="cat" data-cat="${c.id}"><div class="zh accent">${c.zh}</div><b>${c.name}</b><div class="small muted">${c.desc}</div><div class="best">${state.best[c.id] ? t('Best: {s}/10', { s: state.best[c.id] }) : ''}</div></button>`).join('')}</div>`;
+    view.innerHTML = `<p class="muted">${t('Ten questions per round, new ones every time.')}</p><div class="cat-grid">${CATEGORIES.map((c) => `<button class="cat" data-cat="${c.id}"><div class="zh accent">${c.zh}</div><b>${premium.quizIsLocked(c.id) ? '🔒 ' : ''}${c.name}</b><div class="small muted">${c.desc}</div><div class="best">${state.best[c.id] ? t('Best: {s}/10', { s: state.best[c.id] }) : ''}</div></button>`).join('')}</div>`;
     view.querySelectorAll('[data-cat]').forEach((b) => b.addEventListener('click', () => go(`#/quiz/${b.dataset.cat}`)));
   },
 
   journal() {
     setTitle(t('Journal'));
-    view.innerHTML = state.readings.length ? `<p class="muted small">${t('{n} reading(s), stored only on this device.', { n: state.readings.length })}</p><div class="list">${state.readings.map(readingRow).join('')}</div>`
+    view.innerHTML = state.readings.length ? `<p class="muted small">${t('{n} reading(s), stored only on this device.', { n: state.readings.length })}${premium.isPremium() ? '' : ` ${t('Free version: up to {n}.', { n: premium.FREE_READINGS })} <a href="#/premium">${t('Unlimited with Premium')}</a>`}</p><div class="list">${state.readings.map(readingRow).join('')}</div>`
       : `<div class="card center"><div class="big-zh">記</div><h2>${t('No readings yet')}</h2><p class="muted">${t('Every hexagram you cast is saved here with your question, so you can add notes and look back later.')}</p><a class="btn" href="#/cast">${t('Cast your first hexagram')}</a></div>`;
+  },
+
+  premium() {
+    setTitle(t('Premium'), true);
+    const has = premium.isPremium();
+    view.innerHTML = `<div class="card hero"><div class="big">✦</div><h2 style="margin:8px 0 4px">${t('I Ching Academy Premium')}</h2>
+        <p>${has ? t('Premium is active. Thank you for supporting the app!') : premium.WEB ? t('Premium is available in the apps for iPhone and Android.') : t('One purchase. Everything unlocked. Yours forever.')}</p></div>
+      <div class="card"><ul class="benefits">
+        <li><b>${t('All {n} lessons', { n: LESSONS.length })}</b><span>${t('Building hexagrams, the King Wen sequence, Judgment and Image, line positions, coins and yarrow in depth, changing lines, hidden hexagrams, the seasons and the reading method')}</span></li>
+        <li><b>${t('The full reading')}</b><span>${t('The Image, every changing line, the relating hexagram in full and the nuclear hexagram')}</span></li>
+        <li><b>${t('All 64 hexagrams in full')}</b><span>${t('Image, all six line texts with their positions, and the related hexagrams')}</span></li>
+        <li><b>${t('All quiz categories')}</b><span>${t('Building hexagrams, changing lines and meanings, besides trigrams and names')}</span></li>
+        <li><b>${t('Unlimited journal and backup')}</b><span>${t('Keep every reading and move them to a new phone (free: {n} readings)', { n: premium.FREE_READINGS })}</span></li>
+        <li><b>${t('No ads, no subscription')}</b><span>${t('A one-time purchase; your data stays on your device')}</span></li></ul>
+        ${has ? `<a class="btn block" href="#/learn">${t('Continue learning')}</a>` : premium.WEB ? storeButtons()
+          : `<button class="btn block buy-btn">${t('Unlock for {price}', { price: premium.getPrice() })}</button>
+        <button class="btn secondary block" id="restore" style="margin-top:10px">${t('Restore purchase')}</button>
+        <p class="small muted" style="margin-bottom:0">${t('One-time payment through your {store} account. No subscription, nothing renews.', { store: t(premium.storeName) })}</p>`}</div>
+      <p class="small muted center">${t('Free forever: lessons 1–{n}, casting with every method, the summary, Judgment and main line of every reading, and all 64 hexagrams with their Judgment.', { n: premium.FREE_LESSONS })}</p>`;
+    bindPaywall();
   },
 
   about() {
@@ -364,6 +402,10 @@ const routes = {
     view.innerHTML = `<div class="card"><h2 style="margin-top:0">${t('Settings')}</h2>
       <h3>${t('Appearance')}</h3>${seg('th-sel', 'theme', [['auto', t('Automatic')], ['light', t('Light')], ['dark', t('Dark')]], state.settings.theme || 'auto')}
       <h3>${t('Text size')}</h3>${seg('ts-sel', 'ts', [['1', t('Normal')], ['1.15', t('Large')], ['1.3', t('Extra large')]], String(state.settings.textSize || 1))}</div>
+      ${premium.WEB ? '' : `<div class="card"><h2 style="margin-top:0">✦ ${t('Premium')}</h2>
+        ${premium.isTestBuild ? `<p class="tip">${t('Test build {b}: Premium is unlocked for testing. Store versions use the real purchase.', { b: BUILD })}</p>` : ''}
+        <p class="small">${premium.isPremium() ? t('Premium is active – thank you for supporting the app!') : `${t('Not purchased.')} <a href="#/premium">${t('See what’s included')}</a>`}</p>
+        <button class="btn secondary block" id="restore">${t('Restore purchase')}</button></div>`}
       <div class="card"><h2 style="margin-top:0">${t('Backup & new phone')}</h2><p class="small">${t('Save your readings, notes and progress as a file, and import it on another device.')}</p>
       <div class="row"><button class="btn secondary" id="bk-export">${t('Export backup')}</button><button class="btn secondary" id="bk-import">${t('Import backup')}</button></div><input type="file" id="bk-file" accept="application/json,.json" hidden></div>
       <div class="card"><h2 style="margin-top:0">${t('Support')}</h2><p class="small">${t('Questions, ideas or a mistake in the texts? Write to us.')}</p>
@@ -371,7 +413,7 @@ const routes = {
       <div class="card"><h2 style="margin-top:0">I Ching Academy</h2>
       <p>${t('An introduction to the I Ching (易經), the Book of Changes: yin and yang, the eight trigrams, the 64 hexagrams, casting with coins and yarrow stalks, and how to read the answer.')}</p>
       <h3>${t('About the texts')}</h3><p class="small">${t('The hexagram texts in this app are plain-language renderings written for the app, based on the traditional meanings of the Zhou Yi and its commentaries. They are not a translation of any particular modern edition.')}</p>
-      <h3>${t('Privacy')}</h3><p class="small">${t('The app works offline. Your questions, readings, notes and progress are stored only on your device. Nothing is sent to a server, and there is no tracking or advertising.')}</p>
+      <h3>${t('Privacy')}</h3><p class="small">${t('The app works offline. Your questions, readings, notes and progress are stored only on your device. Nothing is sent to a server – the app only checks with your app store whether Premium has been bought – and there is no tracking or advertising.')}</p>
       <h3>${t('Disclaimer')}</h3><p class="small">${t('The I Ching is a classic of Chinese philosophy and culture. The content is for education, reflection and entertainment and is no substitute for professional medical, legal, financial or psychological advice.')}</p>
       ${WEB_BUILD ? `<h3>${t('Get the app')}</h3>${storeButtons()}` : ''}
       <h3>${t('Progress')}</h3><button class="btn secondary block" id="reset">${t('Reset learning progress')}</button>
@@ -382,10 +424,12 @@ const routes = {
       <p class="small muted center">${t('Version {v} · build {b}', { v: '1.0.0', b: BUILD })}</p></div>`;
     $('#th-sel').onclick = (e) => { const b = e.target.closest('[data-theme]'); if (!b) return; state.settings.theme = b.dataset.theme; save('settings'); applyTheme(); routes.about(); };
     $('#ts-sel').onclick = (e) => { const b = e.target.closest('[data-ts]'); if (!b) return; state.settings.textSize = Number(b.dataset.ts); save('settings'); applyTextSize(); routes.about(); };
+    bindPaywall();
     $('#bk-export').onclick = async () => {
+      if (!premium.isPremium()) { go('#/premium'); return; }
       try { await shareTextFile(`iching-academy-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(makeBackup(state), null, 1)); } catch { alert(t('The backup could not be saved on this device.')); }
     };
-    $('#bk-import').onclick = () => $('#bk-file').click();
+    $('#bk-import').onclick = () => { if (!premium.isPremium()) { go('#/premium'); return; } $('#bk-file').click(); };
     $('#bk-file').onchange = async (e) => {
       const file = e.target.files?.[0]; if (!file) return;
       try {
@@ -401,6 +445,26 @@ const routes = {
     $('#reset').onclick = () => { if (confirm(t('Reset lesson progress and quiz scores? Your readings are kept.'))) { state.done = {}; state.best = {}; save('done'); save('best'); go('#/learn'); } };
   },
 };
+
+// ---------- paywall ----------
+function paywallCard(title, text) {
+  return `<div class="card paywall"><div class="pw-icon">✦</div><h3>${title}</h3>
+    <p class="small">${text || t('Unlock all lessons, the full readings and all 64 hexagram texts with a one-time purchase.')}</p>
+    ${premium.WEB ? `<a class="btn block" href="#/premium">${t('Available in the app')}</a>` : `<button class="btn block buy-btn">${t('Unlock Premium – {price}', { price: premium.getPrice() })}</button>`}
+    <a class="small" href="#/premium" style="display:block;text-align:center;margin-top:10px">${t('What’s included?')}</a></div>`;
+}
+function bindPaywall() {
+  view.querySelectorAll('.buy-btn').forEach((b) => { if (b.dataset.bound) return; b.dataset.bound = '1'; b.addEventListener('click', async () => {
+    b.disabled = true;
+    const r = await premium.buy();
+    b.disabled = false;
+    if (r === 'purchased') { alert(t('Thank you! Premium is now unlocked.')); router(); }
+    else if (r === 'pending') alert(t('Your purchase is pending. Premium unlocks as soon as the payment is confirmed.'));
+    else if (r.startsWith('error:')) alert(t('The purchase could not be completed. Please try again later.'));
+  }); });
+  const rs = $('#restore', view);
+  if (rs && !rs.onclick) rs.onclick = async () => { const ok = await premium.restore(); alert(ok ? t('Premium restored.') : t('No previous purchase found for this store account.')); router(); };
+}
 
 function readingRow(r) {
   const p = primaryOf(r.values), rel = relatingOf(r.values), ch = changingLines(r.values);
@@ -455,7 +519,7 @@ $('#info-btn').addEventListener('click', () => go('#/about'));
 function router() {
   closeSheet();
   const [, name = 'learn', arg] = (location.hash || '#/learn').split('/');
-  const tab = { lesson: 'learn', about: 'learn', reading: 'journal', hex: 'hexagrams' }[name] ?? name;
+  const tab = { lesson: 'learn', about: 'learn', premium: 'learn', reading: 'journal', hex: 'hexagrams' }[name] ?? name;
   document.querySelectorAll('.tabs a').forEach((a) => a.classList.toggle('active', a.dataset.tab === tab));
   (routes[name] || routes.learn)(arg ? decodeURIComponent(arg) : undefined);
   if (WEB_BUILD) view.insertAdjacentHTML('beforeend', `<p class="web-foot small muted"><a href="../impressum.html">${t('Legal notice (Impressum)')}</a> · <a href="../privacy.html">${t('Privacy')}</a></p>`);
@@ -476,6 +540,8 @@ document.documentElement.lang = lang;
 document.querySelectorAll('.tabs a span:last-child').forEach((s) => { s.textContent = t(s.textContent); });
 router();
 window.__ichingStarted = true;
+premium.onChange(() => router());
+premium.init();
 
 // ---------- Android hardware back button (Capacitor) ----------
 const CapApp = plugin('App');

@@ -244,3 +244,16 @@ button.coin { cursor: pointer; font: inherit; font-size: 12px; font-weight: 700;
 .linklike { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); text-decoration: underline; cursor: pointer; }
 .ex-list { display: flex; flex-direction: column; gap: 6px; }
 .ex-btn { text-align: left; border: 1px solid var(--line); background: var(--surface); color: var(--text); border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 14px; cursor: pointer; }
+
+/* Premium */
+.premium-banner { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--text); font-size: 14px;
+  border: 1px solid color-mix(in srgb, var(--gold) 55%, var(--line)); background: color-mix(in srgb, var(--gold) 10%, var(--surface)); }
+.premium-banner .pb-icon { color: var(--gold); font-size: 22px; }
+.lesson-item.locked .t, .lesson-item.locked .s { opacity: .65; }
+.paywall { text-align: center; border: 1px solid color-mix(in srgb, var(--gold) 55%, var(--line)); }
+.paywall .pw-icon { font-size: 32px; color: var(--gold); line-height: 1; }
+.paywall h3 { margin: 8px 0 4px; }
+.benefits { list-style: none; padding: 0; margin: 0 0 16px; }
+.benefits li { padding: 10px 0 10px 30px; border-bottom: 1px solid var(--line); position: relative; }
+.benefits li::before { content: '✦'; color: var(--gold); position: absolute; left: 4px; top: 10px; }
+.benefits span { display: block; font-size: 13px; color: var(--muted); }

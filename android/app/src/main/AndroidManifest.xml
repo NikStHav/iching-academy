@@ -29,5 +29,5 @@
         </provider>
     </application>
 
-    <!-- No permissions: the app works fully offline (no internet access). -->
+    <!-- No permissions of its own: the app works offline. (The Google Play billing library adds what it needs for the Premium purchase.) -->
 </manifest>

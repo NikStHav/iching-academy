@@ -37,11 +37,16 @@ jobs:
       - name: Copy web assets into the Android project
         run: npx cap sync android
 
-      - name: Build debug APK (for testing on a phone)
+      - name: Build debug APK (for testing on a phone, Premium unlocked)
         run: |
+          sed -i 's/export const TEST_BUILD = false;/export const TEST_BUILD = true;/' www/js/build-flags.js
           sed -i "s/export const BUILD = 'local';/export const BUILD = '${{ github.run_number }}';/" www/js/build-flags.js
+          grep -q 'TEST_BUILD = true' www/js/build-flags.js
           npx cap sync android
           (cd android && ./gradlew assembleDebug --no-daemon)
+          sed -i 's/export const TEST_BUILD = true;/export const TEST_BUILD = false;/' www/js/build-flags.js
+          npx cap sync android
+          grep -q 'TEST_BUILD = false' android/app/src/main/assets/public/js/build-flags.js
 
       - uses: actions/upload-artifact@v5
         with:
