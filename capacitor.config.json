@@ -1,0 +1,14 @@
+{
+  "appId": "app.ichingacademy",
+  "appName": "I Ching Academy",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#f7f4ec"
+  },
+  "ios": {
+    "scrollEnabled": false,
+    "backgroundColor": "#f7f4ec",
+    "contentInset": "never"
+  }
+}

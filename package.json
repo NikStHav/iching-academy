@@ -1,0 +1,32 @@
+{
+  "name": "iching-academy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Learn the I Ching (Book of Changes) – offline Android & iPhone app",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "serve": "npx --yes http-server www -p 8080 -c-1",
+    "sync": "npx cap sync",
+    "assets": "npx capacitor-assets generate --android --ios",
+    "build:aab": "npx cap sync android && cd android && ./gradlew bundleRelease",
+    "build:apk": "npx cap sync android && cd android && ./gradlew assembleDebug",
+    "build:ios-sim": "npx cap sync ios && xcodebuild -project ios/App/App.xcodeproj -scheme App -sdk iphonesimulator -configuration Debug CODE_SIGNING_ALLOWED=NO build",
+    "smoke": "node test/smoke-native.cjs",
+    "vendor": "cp node_modules/@capacitor/core/dist/capacitor.js www/js/vendor/capacitor.js",
+    "build:web": "node tools/build-web.cjs dist/site"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.6.0",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/core": "^8.6.0",
+    "@capacitor/filesystem": "8.1.5",
+    "@capacitor/ios": "^8.6.0",
+    "@capacitor/share": "8.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^8.6.0",
+    "playwright": "1.63.0"
+  }
+}

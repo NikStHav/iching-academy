@@ -1,0 +1,244 @@
+// Course content. Each lesson has a body (HTML; <div data-diagram="…"> is replaced by an interactive picture)
+// and a short quiz: { q, opts, a (index of the right option), ex (explanation) }.
+export const LESSONS = [
+  { id: 'intro', level: 'Foundations', zh: '易經', title: 'What is the I Ching?', summary: 'The Book of Changes: origins, structure and how it is used',
+    body: `<p>The <b>I Ching</b> (易經, <i>Yì Jīng</i>, “Book of Changes”) is one of the oldest books in the world. Its core, the <b>Zhou Yi</b> (周易, “Changes of Zhou”), was put together around 1000–750 BCE in China, from older practices of divination.</p>
+<p>The book is built on a simple idea: <b>everything is constantly changing</b>, and change follows patterns. Those patterns are written in lines – a solid line for yang, a broken line for yin. Six lines stacked together form a <b>hexagram</b> (卦, <i>guà</i>), and there are exactly <b>64</b> of them.</p>
+<div data-diagram="hex-sample"></div>
+<h3>What is in the book?</h3>
+<ul><li>For each of the 64 hexagrams: a name, a short <b>Judgment</b> (卦辭) and six <b>line texts</b> (爻辭), one for each line.</li>
+<li>Later commentaries called the <b>Ten Wings</b> (十翼), traditionally linked to Confucius. They add the <b>Image</b> (象) – a picture built from the two trigrams – and much of the philosophy.</li></ul>
+<h3>How is it used?</h3>
+<p>Traditionally you ask a question, then <b>cast</b> a hexagram with coins or yarrow stalks. The texts are read as a mirror for the situation: not as a fixed prediction, but as a description of the forces at work and the attitude that fits them.</p>
+<p class="tip">This app teaches the I Ching step by step: lines → trigrams → hexagrams → casting → reading. You can cast a hexagram any time in the <b>Cast</b> tab – each reading is a lesson too.</p>
+<p class="note">The I Ching is a classic of Chinese philosophy and culture. Use it for reflection – it is no substitute for professional advice.</p>`,
+    quiz: [
+      { q: 'How many hexagrams are there in the I Ching?', opts: ['8', '24', '64', '384'], a: 2, ex: 'Six lines, each yin or yang: 2⁶ = 64 hexagrams.' },
+      { q: 'What does “Yì” (易) in Yì Jīng mean?', opts: ['Heaven', 'Change', 'Number', 'Fortune'], a: 1, ex: 'Yì means change – the I Ching is the Book of Changes.' },
+      { q: 'Which part was added later by the commentaries (the Ten Wings)?', opts: ['The hexagram names', 'The line texts', 'The Image', 'The Judgments'], a: 2, ex: 'The Image (象) comes from the Ten Wings commentaries.' },
+    ] },
+
+  { id: 'lines', level: 'Foundations', zh: '陰陽', title: 'Yin and yang lines', summary: 'The two kinds of line and how to read them from the bottom up',
+    body: `<p>Everything in the I Ching is built from just two kinds of line:</p>
+<div data-diagram="yin-yang"></div>
+<ul><li><b>Yang</b> (陽) – a solid line ⚊: firm, active, bright, creative, moving outward.</li>
+<li><b>Yin</b> (陰) – a broken line ⚋: soft, receptive, dark, nourishing, moving inward.</li></ul>
+<p>Yin and yang are not “bad” and “good”. They need each other, and each turns into the other at its extreme – like day into night and night into day.</p>
+<h3>Reading from the bottom up</h3>
+<p>Lines are <b>always counted from the bottom</b>. Line 1 is at the bottom, line 6 at the top. A hexagram grows like a plant: from the ground upwards. The bottom line is the beginning of a situation, the top line its end.</p>
+<div data-diagram="line-numbers"></div>
+<p class="tip">Tap a line in the picture to switch it between yin and yang and watch the hexagram change.</p>`,
+    quiz: [
+      { q: 'What does a solid line stand for?', opts: ['Yin', 'Yang', 'Change', 'Earth'], a: 1, ex: 'Solid = yang, broken = yin.' },
+      { q: 'Where is line 1 of a hexagram?', opts: ['At the top', 'In the middle', 'At the bottom', 'It depends'], a: 2, ex: 'Lines are always counted from the bottom up.' },
+      { q: 'Which quality belongs to yin?', opts: ['Active', 'Receptive', 'Bright', 'Hard'], a: 1, ex: 'Yin is soft, receptive and yielding.' },
+    ] },
+
+  { id: 'trigrams1', level: 'Foundations', zh: '八卦', title: 'The eight trigrams (1): Heaven, Earth, Thunder, Wind', summary: 'Three lines make a trigram – the first four',
+    body: `<p>Three lines stacked together make a <b>trigram</b> (卦 or 八卦, <i>bāguà</i>, “eight trigrams”). With two kinds of line there are 2³ = <b>8</b> trigrams. Each is an image from nature with a set of qualities.</p>
+<div data-diagram="trigrams:qian,kun,zhen,xun"></div>
+<ul><li><b>☰ Qián 乾 – Heaven.</b> Three yang lines: pure strength and initiative.</li>
+<li><b>☷ Kūn 坤 – Earth.</b> Three yin lines: receptive, carrying, nourishing.</li>
+<li><b>☳ Zhèn 震 – Thunder.</b> A yang line at the bottom bursts up under two yin lines: sudden movement, awakening.</li>
+<li><b>☴ Xùn 巽 – Wind / Wood.</b> A yin line at the bottom under two yang lines: gentle, penetrating, persistent.</li></ul>
+<p class="tip">The key to a trigram is often its “odd one out”: in Thunder the single yang line at the bottom pushes upward; in Wind the single yin line at the bottom works its way in quietly.</p>`,
+    quiz: [
+      { q: 'Which trigram has three solid lines?', opts: ['Kūn – Earth', 'Qián – Heaven', 'Zhèn – Thunder', 'Xùn – Wind'], a: 1, ex: '☰ Qián, Heaven, is pure yang.' },
+      { q: 'Thunder ☳ has its yang line …', opts: ['at the top', 'in the middle', 'at the bottom', 'nowhere'], a: 2, ex: 'Thunder: one yang line pushes up from below.' },
+      { q: 'Which quality fits Wind ☴?', opts: ['Gentle and penetrating', 'Still and resting', 'Dangerous', 'Clinging'], a: 0, ex: 'Wind gets in everywhere through gentle persistence.' },
+    ] },
+
+  { id: 'trigrams2', level: 'Foundations', zh: '八卦', title: 'The eight trigrams (2): Water, Fire, Mountain, Lake', summary: 'The other four trigrams',
+    body: `<div data-diagram="trigrams:kan,li,gen,dui"></div>
+<ul><li><b>☵ Kǎn 坎 – Water.</b> A yang line caught between two yin lines, like water in a ravine: danger, depth, flowing on.</li>
+<li><b>☲ Lí 離 – Fire.</b> A yin line held between two yang lines, hollow like a flame: light, clarity, clinging.</li>
+<li><b>☶ Gèn 艮 – Mountain.</b> A yang line on top of two yin lines: it goes no further – stillness, boundaries.</li>
+<li><b>☱ Duì 兌 – Lake.</b> A yin line on top of two yang lines: soft on the surface, firm below – joy, openness, exchange.</li></ul>
+<p>Notice the pairs: Water and Fire are exact opposites (every line changed), and so are Mountain and Lake, Thunder and Wind, Heaven and Earth.</p>
+<div data-diagram="trigram-table"></div>`,
+    quiz: [
+      { q: 'Which trigram is “a yin line between two yang lines”?', opts: ['Water ☵', 'Fire ☲', 'Lake ☱', 'Mountain ☶'], a: 1, ex: 'Fire ☲ is hollow in the middle like a flame.' },
+      { q: 'What is the opposite (every line changed) of Mountain ☶?', opts: ['Thunder ☳', 'Lake ☱', 'Earth ☷', 'Water ☵'], a: 1, ex: 'Mountain ☶ (yin, yin, yang) becomes Lake ☱ (yang, yang, yin).' },
+      { q: 'Which trigram stands for danger and depth?', opts: ['Kǎn – Water', 'Duì – Lake', 'Lí – Fire', 'Gèn – Mountain'], a: 0, ex: 'Water ☵: the strong line is caught in a ravine.' },
+    ] },
+
+  { id: 'family', level: 'Foundations', zh: '先天後天', title: 'The trigram family and the two arrangements', summary: 'Father, mother, three sons, three daughters – and the Bagua circle',
+    body: `<p>The trigrams form a family. Heaven ☰ is the father and Earth ☷ the mother. The children are named after their single “odd” line: where it sits shows their age – bottom = eldest, middle = middle, top = youngest.</p>
+<table><tr><th>Sons (one yang line)</th><th>Daughters (one yin line)</th></tr>
+<tr><td>☳ Thunder – eldest son</td><td>☴ Wind – eldest daughter</td></tr>
+<tr><td>☵ Water – middle son</td><td>☲ Fire – middle daughter</td></tr>
+<tr><td>☶ Mountain – youngest son</td><td>☱ Lake – youngest daughter</td></tr></table>
+<h3>Two circles: Earlier and Later Heaven</h3>
+<p>The trigrams are arranged in a circle – the <b>Bagua</b> – in two classic ways (South is at the top, as on old Chinese maps):</p>
+<div data-diagram="bagua"></div>
+<ul><li><b>Earlier Heaven</b> (先天, attributed to Fu Xi): opposites face each other – Heaven opposite Earth, Fire opposite Water. A picture of ideal balance.</li>
+<li><b>Later Heaven</b> (後天, attributed to King Wen): the trigrams follow the cycle of the seasons and directions – Thunder in the east (spring), Fire in the south (summer), Lake in the west (autumn), Water in the north (winter). A picture of the world in motion; it is also the arrangement used in feng shui.</li></ul>`,
+    quiz: [
+      { q: 'Which trigram is the youngest daughter?', opts: ['Wind ☴', 'Fire ☲', 'Lake ☱', 'Earth ☷'], a: 2, ex: 'Lake ☱: the single yin line sits at the top – youngest.' },
+      { q: 'In the Later Heaven arrangement, which trigram is in the South?', opts: ['Heaven', 'Fire', 'Thunder', 'Water'], a: 1, ex: 'Later Heaven: Fire in the south, Water in the north.' },
+      { q: 'In the Earlier Heaven arrangement, Heaven faces …', opts: ['Earth', 'Fire', 'Lake', 'Wind'], a: 0, ex: 'Earlier Heaven places opposites face to face.' },
+    ] },
+
+  { id: 'hexagrams', level: 'The hexagrams', zh: '六十四卦', title: 'From trigrams to hexagrams', summary: 'Two trigrams make a hexagram – 8 × 8 = 64',
+    body: `<p>A hexagram is two trigrams stacked: the <b>lower trigram</b> (lines 1–3, also called the inner trigram) and the <b>upper trigram</b> (lines 4–6, the outer trigram). With 8 trigrams below and 8 above there are 8 × 8 = <b>64</b> hexagrams.</p>
+<div data-diagram="builder"></div>
+<p>The inner trigram often describes the inner attitude or what is close, the outer trigram the outer situation or what is further away. Many hexagram names come straight from their trigrams: Fire ☲ above Water ☵ is <b>64 Before Completion</b> – fire rises, water sinks, and they do not meet. Water above Fire is <b>63 After Completion</b> – they work together like a pot of water over a flame.</p>
+<h3>Naming</h3>
+<p>Hexagrams are read “upper over lower”, for example <i>Earth over Heaven</i> = <b>11 Peace</b>. Earth sinks and Heaven rises, so they meet – harmony. Turn it around (Heaven over Earth) and they drift apart: <b>12 Standstill</b>.</p>
+<p class="tip">Use the builder above: pick a lower and an upper trigram and see which hexagram they make. The <b>Hexagrams</b> tab shows all 64 in an 8 × 8 grid.</p>`,
+    quiz: [
+      { q: 'Which lines form the upper trigram?', opts: ['Lines 1–3', 'Lines 2–4', 'Lines 4–6', 'Lines 1, 3, 5'], a: 2, ex: 'Upper (outer) trigram = lines 4–6.' },
+      { q: 'Earth over Heaven makes …', opts: ['1 The Creative', '11 Peace', '12 Standstill', '2 The Receptive'], a: 1, ex: 'Earth sinks, Heaven rises: they meet – Peace.' },
+      { q: 'Why are there 64 hexagrams?', opts: ['A tradition from 64 sages', '8 lower × 8 upper trigrams', '64 days of a lunar season', '4 seasons × 16'], a: 1, ex: 'Every combination of two of the 8 trigrams: 8 × 8 = 64.' },
+    ] },
+
+  { id: 'sequence', level: 'The hexagrams', zh: '序卦', title: 'The King Wen sequence', summary: 'The traditional order of the 64 hexagrams and its pairs',
+    body: `<p>The hexagrams are numbered 1 to 64 in the <b>King Wen sequence</b>, the order of the received text. It starts with 1 The Creative and 2 The Receptive and ends with 63 After Completion and 64 Before Completion – the book ends on “not yet”, because change never stops.</p>
+<h3>Pairs</h3>
+<p>The sequence is made of 32 <b>pairs</b>: 1–2, 3–4, 5–6 … In 28 pairs the second hexagram is the first one <b>turned upside down</b>. In the other 4 pairs the hexagram looks the same upside down, so its partner is the <b>opposite</b> (every line changed) instead.</p>
+<div data-diagram="pairs"></div>
+<p>So the hexagrams show one situation from two sides: 11 Peace and 12 Standstill, 41 Decrease and 42 Increase, 63 After Completion and 64 Before Completion.</p>
+<p class="tip">On every hexagram page in the app you find its partner, its inverse and its opposite – try exploring them.</p>`,
+    quiz: [
+      { q: 'With which hexagram does the I Ching end?', opts: ['63 After Completion', '64 Before Completion', '2 The Receptive', '52 Keeping Still'], a: 1, ex: 'The book ends with 64 Before Completion – change goes on.' },
+      { q: 'How is hexagram 4 related to hexagram 3?', opts: ['It is 3 upside down', 'Every line is changed', 'It has the same trigrams', 'No relation'], a: 0, ex: 'Most pairs are inversions: 4 Youthful Folly is 3 Difficulty at the Beginning turned over.' },
+      { q: 'If a hexagram looks the same upside down, its partner is …', opts: ['itself', 'its opposite', 'the next one', 'hexagram 64'], a: 1, ex: 'For symmetric hexagrams (like 1 and 2, 29 and 30) the partner is the opposite.' },
+    ] },
+
+  { id: 'texts', level: 'The hexagrams', zh: '彖象', title: 'Judgment and Image', summary: 'The two main texts of a hexagram and the “noble one”',
+    body: `<p>Every hexagram has two main texts that describe the situation as a whole:</p>
+<ul><li><b>The Judgment</b> (卦辭 / 彖): a short, often cryptic statement about the time – whether it brings success, what helps and what to avoid. Many begin with the four old words <b>元亨利貞</b> (yuán hēng lì zhēn), which this app renders as “supreme success, through perseverance”.</li>
+<li><b>The Image</b> (象): describes the picture made by the two trigrams – “Thunder within the earth”, “Wind over the lake” – and then says how <b>the noble one</b> (君子, <i>jūnzǐ</i>) responds to such a time.</li></ul>
+<p>The noble one is not a person of high birth: it is the ideal of someone who acts with integrity and wisdom. The Image tells you what that person would do – which is the practical advice of a reading.</p>
+<h3>Common words in the texts</h3>
+<table><tr><th>Phrase</th><th>Meaning</th></tr>
+<tr><td>Good fortune 吉</td><td>things go well</td></tr>
+<tr><td>Misfortune 凶</td><td>things go badly if you continue</td></tr>
+<tr><td>Remorse / regret 悔</td><td>a small mistake you will feel sorry for – but can correct</td></tr>
+<tr><td>Humiliation 吝</td><td>embarrassment from stubbornness</td></tr>
+<tr><td>No blame 無咎</td><td>no mistake, even if things are not easy</td></tr>
+<tr><td>Cross the great water</td><td>a big, risky undertaking</td></tr></table>
+<div data-diagram="hex:24"></div>`,
+    quiz: [
+      { q: 'Which text describes the picture made by the two trigrams?', opts: ['The Judgment', 'The Image', 'The line texts', 'The sequence'], a: 1, ex: 'The Image (象) starts from the two trigrams.' },
+      { q: 'What does “no blame” (無咎) mean?', opts: ['Great success', 'No mistake', 'Misfortune', 'Wait'], a: 1, ex: 'No blame: you make no mistake, even if things are not easy.' },
+      { q: 'Who is “the noble one” (君子)?', opts: ['The emperor', 'A person of integrity and wisdom', 'A fortune teller', 'An ancestor'], a: 1, ex: 'The jūnzǐ is the ideal of an upright, wise person.' },
+    ] },
+
+  { id: 'positions', level: 'The hexagrams', zh: '爻位', title: 'The six line positions', summary: 'Correct places, central lines and lines that answer each other',
+    body: `<p>Each of the six places has its own character. The commentaries read the lines with a few simple rules:</p>
+<div data-diagram="positions"></div>
+<h3>1. Correct place (當位)</h3>
+<p>Odd places (1, 3, 5) are yang places, even places (2, 4, 6) yin places. A yang line in an odd place or a yin line in an even place is <b>correct</b>: it fits its role. In 63 After Completion every line is in its correct place; in 64 Before Completion not one is.</p>
+<h3>2. The centre (中)</h3>
+<p>Line 2 is the centre of the lower trigram, line 5 the centre of the upper. Central lines stand for balance and are usually favourable. Line 5 is the <b>ruler’s place</b>, line 2 the place of the capable official.</p>
+<h3>3. Correspondence (應)</h3>
+<p>Lines 1 and 4, 2 and 5, 3 and 6 are partners in the two trigrams. They <b>correspond</b> (answer each other) when one is yin and the other yang – like a call and a response. 2 and 5 corresponding is especially good: ruler and official work together.</p>
+<h3>4. Three levels</h3>
+<p>Lines 1–2 are the place of Earth, 3–4 of Humans, 5–6 of Heaven.</p>
+<p class="tip">Every hexagram page shows these properties line by line – tap a line to see them.</p>`,
+    quiz: [
+      { q: 'Which line is the ruler’s place?', opts: ['Line 1', 'Line 3', 'Line 5', 'Line 6'], a: 2, ex: 'Line 5, the centre of the upper trigram, is the ruler’s place.' },
+      { q: 'A yin line in place 4 is …', opts: ['in its correct place', 'in the wrong place', 'central', 'the ruler'], a: 0, ex: 'Even places are yin places, so yin in place 4 is correct.' },
+      { q: 'Which lines are partners (correspond)?', opts: ['1 and 2', '2 and 5', '3 and 4', '1 and 6'], a: 1, ex: 'Partners: 1–4, 2–5, 3–6.' },
+    ] },
+
+  { id: 'coins', level: 'Casting & reading', zh: '擲錢', title: 'Casting with three coins', summary: 'Old and young lines: the values 6, 7, 8 and 9',
+    body: `<p>The most common way to cast a hexagram today is with <b>three coins</b>. Heads counts <b>3</b> (yang), tails counts <b>2</b> (yin). Toss all three and add them up – six times, building the hexagram <b>from the bottom up</b>.</p>
+<div data-diagram="coins"></div>
+<table><tr><th>Total</th><th>Line</th><th>Chance</th></tr>
+<tr><td>6 (2+2+2)</td><td>Old yin – broken, <b>changing</b> ×</td><td>1 in 8</td></tr>
+<tr><td>7 (3+2+2)</td><td>Young yang – solid</td><td>3 in 8</td></tr>
+<tr><td>8 (3+3+2)</td><td>Young yin – broken</td><td>3 in 8</td></tr>
+<tr><td>9 (3+3+3)</td><td>Old yang – solid, <b>changing</b> ○</td><td>1 in 8</td></tr></table>
+<p><b>Young</b> lines (7 and 8) are stable. <b>Old</b> lines (6 and 9) have reached their extreme and are about to turn into their opposite: old yang becomes yin, old yin becomes yang. These <b>changing lines</b> are the most important part of a reading.</p>
+<p class="tip">Why 6–9? The numbers come from the yarrow-stalk method (next lesson): 9 and 7 are odd (yang), 8 and 6 even (yin).</p>`,
+    quiz: [
+      { q: 'Three heads (3+3+3) give …', opts: ['Young yang (7)', 'Old yang (9)', 'Old yin (6)', 'Young yin (8)'], a: 1, ex: '3+3+3 = 9, old yang – a changing solid line.' },
+      { q: 'Which lines are changing lines?', opts: ['7 and 8', '6 and 9', '6 and 7', '8 and 9'], a: 1, ex: 'Old yin (6) and old yang (9) change into their opposites.' },
+      { q: 'The first toss gives which line?', opts: ['The top line', 'The bottom line', 'Line 5', 'Any line you choose'], a: 1, ex: 'Hexagrams are built from the bottom up.' },
+    ] },
+
+  { id: 'yarrow', level: 'Casting & reading', zh: '揲蓍', title: 'The yarrow stalk method', summary: 'The oldest method – slow, meditative, and with different odds',
+    body: `<p>The classic method uses <b>50 yarrow stalks</b>. One is set aside and never used; the other 49 are worked with in three rounds (“changes”) for each line:</p>
+<ol><li>Divide the stalks at random into two heaps.</li>
+<li>Take one stalk from the right heap and hold it between your fingers.</li>
+<li>Count off each heap in fours and set aside what is left over (1 to 4 from each heap).</li>
+<li>Put the held stalk and the remainders aside – 5 or 9 stalks in the first round, 4 or 8 in the next two.</li></ol>
+<p>After three rounds 24, 28, 32 or 36 stalks remain. Divided by four this gives <b>6, 7, 8 or 9</b> – the same values as the coins. It takes about 15–20 minutes for a whole hexagram, and many people value it as a meditation.</p>
+<h3>Different odds</h3>
+<table><tr><th>Line</th><th>Coins</th><th>Yarrow</th></tr>
+<tr><td>6 old yin</td><td>2/16</td><td>1/16</td></tr><tr><td>7 young yang</td><td>6/16</td><td>5/16</td></tr>
+<tr><td>8 young yin</td><td>6/16</td><td>7/16</td></tr><tr><td>9 old yang</td><td>2/16</td><td>3/16</td></tr></table>
+<p>With yarrow, yang changes more easily than yin (3/16 vs 1/16) – yin is the more stable force. The coins treat both the same. The app simulates both methods; with the yarrow method it shows you every round.</p>`,
+    quiz: [
+      { q: 'How many yarrow stalks are actually used?', opts: ['50', '49', '64', '36'], a: 1, ex: 'Of 50 stalks, one is set aside; 49 are used.' },
+      { q: 'With yarrow, which changing line is rarer?', opts: ['Old yang (9)', 'Old yin (6)', 'Both equal', 'Neither changes'], a: 1, ex: 'Old yin has a chance of 1/16, old yang 3/16.' },
+      { q: 'If 36 stalks remain after three rounds, the line is …', opts: ['6', '7', '8', '9'], a: 3, ex: '36 ÷ 4 = 9, old yang.' },
+    ] },
+
+  { id: 'changing', level: 'Casting & reading', zh: '變卦', title: 'Changing lines and the relating hexagram', summary: 'Where you are and where things are going – and which texts to read',
+    body: `<p>When a cast contains changing lines, you get <b>two hexagrams</b>:</p>
+<ul><li>The <b>primary hexagram</b> (本卦): the hexagram as cast – the present situation.</li>
+<li>The <b>relating hexagram</b> (之卦 or 變卦): every changing line turned into its opposite – where the situation is heading.</li></ul>
+<div data-diagram="change-demo"></div>
+<h3>Which texts do I read?</h3>
+<p>The most widely used rules come from the scholar <b>Zhu Xi</b> (12th century):</p>
+<table><tr><th>Changing lines</th><th>Read</th></tr>
+<tr><td>none</td><td>Judgment (and Image) of the primary hexagram</td></tr>
+<tr><td>1</td><td>that line text</td></tr>
+<tr><td>2</td><td>both line texts – the upper one is the main one</td></tr>
+<tr><td>3</td><td>the Judgments of both hexagrams</td></tr>
+<tr><td>4</td><td>the two <i>unchanging</i> lines in the relating hexagram – the lower is main</td></tr>
+<tr><td>5</td><td>the one unchanging line in the relating hexagram</td></tr>
+<tr><td>6</td><td>Judgment of the relating hexagram (Qian and Kun have a special 7th text)</td></tr></table>
+<p class="tip">You don’t have to memorise this – the app marks the main text of every reading. Many readers also simply read everything and let the main text guide them.</p>`,
+    quiz: [
+      { q: 'What does the relating hexagram show?', opts: ['The past', 'Where the situation is heading', 'Your personality', 'The answer “no”'], a: 1, ex: 'It shows the direction of the change.' },
+      { q: 'With one changing line, the main text is …', opts: ['the Judgment', 'that line text', 'the Image', 'the relating hexagram'], a: 1, ex: 'A single changing line is the heart of the answer.' },
+      { q: 'Qian with all six lines changing becomes …', opts: ['1 The Creative', '2 The Receptive', '11 Peace', '64 Before Completion'], a: 1, ex: 'All yang lines change to yin: 2 The Receptive.' },
+    ] },
+
+  { id: 'hidden', level: 'Going deeper', zh: '互綜錯', title: 'Hidden hexagrams: nuclear, inverse, opposite', summary: 'Three ways to look behind a hexagram',
+    body: `<p>Each hexagram contains or implies other hexagrams. They add depth to a reading:</p>
+<ul><li><b>Nuclear hexagram</b> (互卦): lines 2–3–4 form a lower trigram and lines 3–4–5 an upper one. It shows the inner core of the situation – what is working beneath the surface.</li>
+<li><b>Inverse hexagram</b> (綜卦): the hexagram turned upside down – the same situation from the other person’s point of view.</li>
+<li><b>Opposite hexagram</b> (錯卦): every line changed – the shadow side, or what is missing.</li></ul>
+<div data-diagram="hidden:11"></div>
+<p>Repeat the nuclear step and every hexagram ends up in one of just four: <b>1, 2, 63 or 64</b>. At the core of all change lie pure yang, pure yin, and the two hexagrams of “complete” and “not yet complete”.</p>`,
+    quiz: [
+      { q: 'Which lines form the nuclear hexagram?', opts: ['1–3 and 4–6', '2–4 and 3–5', '1, 3, 5 and 2, 4, 6', '1–2 and 5–6'], a: 1, ex: 'Lower nuclear trigram: lines 2–4, upper: lines 3–5.' },
+      { q: 'The inverse hexagram is …', opts: ['every line changed', 'the hexagram turned upside down', 'the next in the sequence', 'the relating hexagram'], a: 1, ex: 'Inverse = upside down (綜).' },
+      { q: 'The opposite of 1 The Creative is …', opts: ['2 The Receptive', '64 Before Completion', '11 Peace', '1 itself'], a: 0, ex: 'Change every line of pure yang and you get pure yin.' },
+    ] },
+
+  { id: 'seasons', level: 'Going deeper', zh: '十二消息卦', title: 'The twelve sovereign hexagrams', summary: 'Yin and yang wax and wane through the year',
+    body: `<p>Twelve hexagrams show yang growing line by line from the bottom and then yin taking over again. Han-dynasty scholars matched them to the twelve months, starting at the winter solstice:</p>
+<div data-diagram="sovereign"></div>
+<p>At the winter solstice the first yang line returns below five yin lines: <b>24 Return</b>. Yang grows until it fills all six lines in <b>1 The Creative</b> at the start of summer. At the summer solstice the first yin line enters from below: <b>44 Coming to Meet</b>. Yin grows until <b>2 The Receptive</b> fills the month before the winter solstice, and the cycle begins again.</p>
+<p class="tip">This cycle is the I Ching in a nutshell: nothing stays at its peak, and the seed of the opposite is always already there.</p>`,
+    quiz: [
+      { q: 'Which hexagram belongs to the winter solstice?', opts: ['1 The Creative', '24 Return', '44 Coming to Meet', '2 The Receptive'], a: 1, ex: 'At the solstice the first yang line returns: 24 Return.' },
+      { q: 'What happens in 44 Coming to Meet?', opts: ['The first yin line enters from below', 'Yang returns', 'All lines are yang', 'Yin and yang are equal'], a: 0, ex: '44: one yin line below five yang – the summer solstice.' },
+      { q: 'Which hexagram has three yang lines below three yin lines?', opts: ['12 Standstill', '11 Peace', '63 After Completion', '34 Great Strength'], a: 1, ex: '11 Peace (Earth over Heaven) – the first month of spring.' },
+    ] },
+
+  { id: 'practice', level: 'Going deeper', zh: '問', title: 'Asking and reading', summary: 'How to ask a good question and work with an answer',
+    body: `<h3>Asking</h3>
+<ul><li><b>Open questions work best.</b> “What should I keep in mind about the new job?” gives the texts room to speak; “Will I get the job, yes or no?” does not.</li>
+<li><b>One question at a time</b>, and write it down – the app saves it with your reading.</li>
+<li><b>Don’t ask again</b> just because you don’t like the answer. Hexagram 4 says it plainly: the first question gets an answer; asking again and again gets none.</li></ul>
+<h3>Reading</h3>
+<ol><li>Look at the <b>two trigrams</b> and the Image – what picture do they make?</li>
+<li>Read the <b>Judgment</b> for the overall time.</li>
+<li>Read the <b>changing lines</b> – especially the main one.</li>
+<li>Look at the <b>relating hexagram</b> for the direction.</li>
+<li>Write down your first thoughts in the <b>journal</b>, and come back after a week or a month: often the meaning only becomes clear later.</li></ol>
+<p class="note">The I Ching describes situations and attitudes. It doesn’t decide for you – you remain responsible for your choices.</p>`,
+    quiz: [
+      { q: 'Which question is best suited for the I Ching?', opts: ['Will it rain tomorrow?', 'What should I keep in mind in this conflict?', 'Yes or no: will I win?', 'What is 7 × 8?'], a: 1, ex: 'Open questions about a situation work best.' },
+      { q: 'What does hexagram 4 say about asking again?', opts: ['Ask three times to be sure', 'The first question gets an answer; repeated asking gets none', 'Always ask twice', 'Ask only at night'], a: 1, ex: 'Youthful Folly: repeated asking is disrespectful.' },
+      { q: 'Why keep a journal of readings?', opts: ['The app requires it', 'The meaning often becomes clear later', 'To share with others', 'To repeat the reading'], a: 1, ex: 'Looking back helps you learn how the texts speak to your life.' },
+    ] },
+];
+export const LEVELS = [...new Set(LESSONS.map((l) => l.level))];

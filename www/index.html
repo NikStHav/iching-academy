@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1f4f4a">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; script-src 'self'">
+  <title>I Ching Academy</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="img/icon.svg">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <button class="back" id="back" aria-label="Back" hidden>‹</button>
+    <h1 id="title">I Ching Academy</h1>
+    <span class="logo" aria-hidden="true">易經</span>
+    <button class="hbtn" id="info-btn" type="button" aria-label="Settings and support">⚙︎</button>
+  </header>
+  <main id="view" tabindex="-1"></main>
+  <nav class="tabs" aria-label="Main">
+    <a href="#/learn" data-tab="learn"><span class="ti">学</span><span>Learn</span></a>
+    <a href="#/cast" data-tab="cast"><span class="ti">卜</span><span>Cast</span></a>
+    <a href="#/hexagrams" data-tab="hexagrams"><span class="ti">卦</span><span>Hexagrams</span></a>
+    <a href="#/quiz" data-tab="quiz"><span class="ti">考</span><span>Quiz</span></a>
+    <a href="#/journal" data-tab="journal"><span class="ti">記</span><span>Journal</span></a>
+  </nav>
+  <div class="sheet-backdrop" id="sheet-backdrop" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" id="sheet">
+      <button class="sheet-close" id="sheet-close" aria-label="Close">×</button>
+      <div id="sheet-body"></div>
+    </div>
+  </div>
+  <script src="js/startup-guard.js"></script>
+  <script src="js/vendor/capacitor.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

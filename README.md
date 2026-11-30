@@ -1,0 +1,119 @@
+# I Ching Academy – Android & iPhone app
+
+An offline app for Android and iPhone for learning the **I Ching (易經, Book of Changes)**. It is the sister app of
+[BaZi Academy](https://github.com/NikStHav/bazi-academy) and uses the same stack, structure and release process.
+
+## Features
+
+- **Learn**: 15 lessons with interactive pictures and a short quiz each, from the basics to deeper reading:
+  what the I Ching is, yin and yang lines, the eight trigrams, the trigram family and the Earlier/Later Heaven
+  arrangements, building hexagrams, the King Wen sequence and its pairs, Judgment and Image, the six line positions,
+  casting with coins, the yarrow-stalk method, changing lines and the relating hexagram, nuclear/inverse/opposite
+  hexagrams, the twelve sovereign hexagrams, and how to ask and read.
+- **Cast**: three coins (animated), yarrow stalks (a real simulation of the 49-stalk method, round by round) or
+  "enter my own" for people who cast with physical coins or stalks. An optional question is saved with the reading.
+- **Reading**: primary and relating hexagram with the changing lines marked, the main text picked with
+  Zhu Xi's rules for 0–6 changing lines, all Judgment, Image and line texts, the nuclear hexagram, notes, share.
+- **Hexagrams**: all 64 as an 8 × 8 trigram grid or a list, with search by number, name, pinyin or keyword.
+  Each hexagram page has its keywords, a one-line summary, Judgment, Image, the six lines (tap one for its position:
+  correct place, centre, correspondence) and its related hexagrams (pair partner, inverse, opposite, nuclear).
+- **Quiz**: endless, generated questions in 5 categories plus a mixed mode, with best scores.
+- **Journal**: every reading with its question, date and your notes.
+- **Hexagram of the day** on the Learn screen (the same for everyone on a given day – a study prompt, not a reading).
+- **Backup**: export/import readings and progress as a JSON file (Settings).
+- Fully offline, no tracking, no internet permission on Android, light and dark mode, three text sizes.
+- **Language:** English for now. The i18n layer is the same as BaZi Academy's (`t('…')` in `www/js/i18n.js`), so
+  German and Spanish can be added the same way.
+
+### About the texts
+
+The hexagram texts (`www/js/texts-1.js` … `texts-4.js`) are plain-language renderings written for this app, based on
+the traditional meanings of the Zhou Yi and its commentaries. They are deliberately **not** a copy of any modern
+translation (the Wilhelm/Baynes English edition is still under copyright). Please have them proofread by someone who
+knows the I Ching well before the first store release.
+
+## Tech
+
+Plain HTML/CSS/JavaScript (ES modules, no build step) in `www/`, wrapped as native Android and iOS apps with
+[Capacitor 8](https://capacitorjs.com).
+
+```
+www/js/data.js       the 8 trigrams and 64 hexagrams (King Wen order), line positions, sovereign hexagrams
+www/js/iching.js     engine: casting (coins, yarrow), changing lines, relating/nuclear/inverse/opposite, reading rules
+www/js/texts*.js     Judgment, Image, line texts, keywords and summaries for all 64 hexagrams
+www/js/lessons.js    course content and lesson quizzes
+www/js/quiz.js       quiz question generators
+www/js/figures.js    SVG drawings of lines, trigrams and hexagrams
+www/js/diagrams.js   interactive lesson pictures (Bagua circles, builder, coins, …)
+www/js/backup.js     export/import
+www/js/app.js        UI and router
+test/                node:test unit tests + a Playwright smoke test of every screen
+android/ ios/        Capacitor native projects (app ID app.ichingacademy)
+resources/           icon and splash sources (www/img/icon.svg → npm run assets)
+docs/                support page, privacy policy (EN/DE) and Impressum for GitHub Pages
+```
+
+## Develop
+
+```bash
+npm install
+npm test             # engine, texts, lessons and quiz tests
+npm run smoke        # every screen and a full cast with each method, in a simulated Android/iOS WebView
+npm run serve        # open http://localhost:8080 in a browser (use the phone emulation in devtools)
+```
+
+## Build for Android
+
+You need Android Studio (or the Android SDK) and JDK 21.
+
+```bash
+npm run sync                       # copy www/ into the Android and iOS projects
+npx cap open android               # open in Android Studio, run it on a device or emulator
+npm run build:apk                  # debug APK -> android/app/build/outputs/apk/debug/
+npm run build:aab                  # signed release bundle (signing as in BaZi Academy's PLAY_STORE.md)
+```
+
+## Build for iPhone
+
+You need a Mac with Xcode, or use the GitHub workflow `.github/workflows/ios.yml`, which runs on a cloud Mac.
+
+```bash
+npx cap sync ios
+npx cap open ios                   # opens Xcode: pick your team under Signing & Capabilities, then run
+```
+
+## CI
+
+Same as BaZi Academy: `.github/workflows/android.yml` runs the tests and the smoke test, builds a debug APK on every
+push, and a signed `.aab` once the secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`,
+`ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD` are set. `.github/workflows/ios.yml` builds for the simulator and
+uploads to TestFlight once `APPSTORE_API_PRIVATE_KEY`, `APPSTORE_API_KEY_ID`, `APPSTORE_API_ISSUER_ID` and
+`APPLE_TEAM_ID` are set. The publishing steps are the ones in BaZi Academy's `PLAY_STORE.md` and `APP_STORE.md`
+(use the app ID `app.ichingacademy`, and skip the in-app purchase sections – the app is free).
+
+## Website (web version)
+
+`npm run build:web` builds `dist/site/`: the pages from `docs/` at the root and the web app under `app/`, with a
+service worker so it works offline. Publish with Settings → Pages → Source **GitHub Actions**, then run the workflow
+*I Ching Academy (Website)*. Before publishing, `node tools/check-release.cjs` must pass.
+
+## Store listing (draft)
+
+- **Name:** I Ching Academy – Book of Changes
+- **Short description (80 chars):** Learn the I Ching: trigrams, all 64 hexagrams, casting, readings and quizzes.
+- **Description:**
+  Learn the I Ching (易經), the 3,000-year-old Book of Changes, step by step – and use it.
+  • 15 lessons with interactive pictures: yin and yang, the eight trigrams, the Bagua, the 64 hexagrams, line
+  positions, changing lines and hidden hexagrams
+  • Cast a hexagram with three coins or the classic yarrow-stalk method – or enter your own cast
+  • Clear readings: the app shows which text matters most, following the traditional rules
+  • All 64 hexagrams with plain-language Judgment, Image and line texts
+  • A journal for your questions and notes
+  • Endless quizzes to practise
+  • Free, offline, no account, no tracking
+
+## Open points
+
+- Support email: `www/js/publisher.js` and `docs/*.html` use `support@baziacademy.app` until an I Ching Academy
+  address exists.
+- Proofread the hexagram texts; translate the app into German and Spanish.

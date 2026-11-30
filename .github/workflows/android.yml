@@ -1,0 +1,78 @@
+name: I Ching Academy (Android)
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+    branches: ['**']
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22.x'
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Unit tests (engine, texts, quizzes)
+        run: npm test
+
+      - name: Smoke test in a simulated phone WebView
+        run: npx playwright install --with-deps chromium && npm run smoke
+
+      - name: Copy web assets into the Android project
+        run: npx cap sync android
+
+      - name: Build debug APK (for testing on a phone)
+        run: |
+          sed -i "s/export const BUILD = 'local';/export const BUILD = '${{ github.run_number }}';/" www/js/build-flags.js
+          npx cap sync android
+          (cd android && ./gradlew assembleDebug --no-daemon)
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: iching-academy-debug-apk
+          path: android/app/build/outputs/apk/debug/*.apk
+
+      - name: Decode upload keystore
+        id: keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "No ANDROID_KEYSTORE_BASE64 secret set – skipping signed release bundle."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build signed release bundle (.aab for Google Play)
+        if: steps.keystore.outputs.present == 'true'
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/upload.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: ./gradlew bundleRelease --no-daemon -PversionCode=${{ github.run_number }}
+
+      - uses: actions/upload-artifact@v5
+        if: steps.keystore.outputs.present == 'true'
+        with:
+          name: iching-academy-release-aab
+          path: android/app/build/outputs/bundle/release/*.aab

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">I Ching Academy</string>
+    <string name="title_activity_main">I Ching Academy</string>
+    <string name="package_name">app.ichingacademy</string>
+    <string name="custom_url_scheme">app.ichingacademy</string>
+</resources>

@@ -1,0 +1,13 @@
+{
+  "name": "I Ching Academy",
+  "short_name": "I Ching",
+  "description": "Learn the I Ching (Book of Changes): trigrams, the 64 hexagrams, casting and readings.",
+  "start_url": "./index.html#/learn",
+  "display": "standalone",
+  "background_color": "#f7f4ec",
+  "theme_color": "#1f4f4a",
+  "icons": [
+    { "src": "img/icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
