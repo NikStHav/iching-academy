@@ -10,12 +10,49 @@ export const LESSONS = [
 <li>Later commentaries called the <b>Ten Wings</b> (十翼), traditionally linked to Confucius. They add the <b>Image</b> (象) – a picture built from the two trigrams – and much of the philosophy.</li></ul>
 <h3>How is it used?</h3>
 <p>Traditionally you ask a question, then <b>cast</b> a hexagram with coins or yarrow stalks. The texts are read as a mirror for the situation: not as a fixed prediction, but as a description of the forces at work and the attitude that fits them.</p>
-<p class="tip">This app teaches the I Ching step by step. In the next lesson you cast your first hexagram yourself – with coins, stalks or marbles – and the app explains what you threw. Then come the building blocks: lines → trigrams → hexagrams → reading.</p>
+<p class="tip">This app teaches the I Ching step by step. In the next two lessons you learn how to ask a good question and then cast your first hexagram yourself – with coins, stalks or marbles – and the app explains what you threw. Then come the building blocks: lines → trigrams → hexagrams → reading.</p>
 <p class="note">The I Ching is a classic of Chinese philosophy and culture. Use it for reflection – it is no substitute for professional advice.</p>`,
     quiz: [
       { q: 'How many hexagrams are there in the I Ching?', opts: ['8', '24', '64', '384'], a: 2, ex: 'Six lines, each yin or yang: 2⁶ = 64 hexagrams.' },
       { q: 'What does “Yì” (易) in Yì Jīng mean?', opts: ['Heaven', 'Change', 'Number', 'Fortune'], a: 1, ex: 'Yì means change – the I Ching is the Book of Changes.' },
       { q: 'Which part was added later by the commentaries (the Ten Wings)?', opts: ['The hexagram names', 'The line texts', 'The Image', 'The Judgments'], a: 2, ex: 'The Image (象) comes from the Ten Wings commentaries.' },
+    ] },
+
+  { id: 'asking', level: 'Foundations', zh: '問', title: 'How to ask a good question', summary: 'Five principles – and why they work',
+    body: `<p>Before you cast, you ask. The question is not a formality: <b>the hexagram you receive is read as an answer to exactly the question you asked.</b> A clear question gives you a clear mirror; a vague or confused question gives you a picture you can read any way you like.</p>
+<p>The idea is very old. In ancient China a diviner first spoke a formal <b>charge</b> (命辭) – a precise statement of the matter – before the oracle was consulted. Today the same care helps you, for a simple reason: the texts only make sense when you know what they are answering.</p>
+<h3>What the I Ching can – and cannot – answer</h3>
+<p>Look at how the texts speak: “perseverance brings good fortune”, “going on brings misfortune”, “no blame”, “it helps to see the great person”. They describe <b>the forces at work in a situation and the attitude that fits them</b> – and their outcomes almost always depend on how you act. So the I Ching answers <b>how</b> and <b>what</b> questions well, and <b>whether</b> and <b>when</b> questions badly.</p>
+<h3>Five principles</h3>
+<ol class="how-to">
+<li><b>Ask an open question.</b> “What should I keep in mind about the new job?” rather than “Will I get the job?”<br><span class="why">Why: a hexagram is a rich picture with six lines and two trigrams. A yes/no question squeezes that picture into one bit of information – and in practice you will read whichever “yes” or “no” you were hoping for.</span></li>
+<li><b>Make yourself the subject.</b> “How can I best approach the talk with my father?” rather than “What does my father think of me?”<br><span class="why">Why: the advice of the texts – especially the Image, “so the noble one …” – is advice for the person who asks. You can change your own actions; you cannot change someone else’s mind by reading about it.</span></li>
+<li><b>One situation per question.</b> If you are choosing between two paths, cast twice: “What happens if I take the offer?” and, separately, “What happens if I stay?”<br><span class="why">Why: one hexagram describes one situation. If a question holds two options, you cannot tell which one the answer is about.</span></li>
+<li><b>Be specific and sincere.</b> Name the real situation, the people involved and, if it matters, a time frame (“in the next three months”). Ask what you really want to know, not what sounds good.<br><span class="why">Why: a vague question gets a vague answer. And the I Ching values sincerity above all – hexagram <a href="#/hex/61">61 Inner Truth</a> is about it. An honest question opens you to an honest answer.</span></li>
+<li><b>Ask once, then work with the answer.</b> Don’t cast again because you don’t like what you received.<br><span class="why">Why: hexagram <a href="#/hex/4">4 Youthful Folly</a> says it directly: the first question gets an answer; asking again and again gets none. If you keep asking until you like the answer, you are no longer asking – you are looking for permission. Come back to the same question only when the situation has really changed.</span></li></ol>
+<h3>Questions that work well</h3>
+<ul><li>What should I keep in mind about …?</li><li>How can I best approach …?</li><li>What is the nature of the situation with …?</li>
+<li>What happens if I …? <span class="small muted">(one option per cast)</span></li><li>What attitude helps me with …?</li><li>What can I learn from …?</li></ul>
+<h3>Before and after</h3>
+<div class="table-wrap"><table><tr><th>Instead of …</th><th>ask …</th><th>because …</th></tr>
+<tr><td>Will I get the job?</td><td>What should I keep in mind as I apply for this job?</td><td>open, and about your part</td></tr>
+<tr><td>Should I move to Berlin or stay?</td><td>Two casts: “What happens if I move to Berlin?” – “What happens if I stay?”</td><td>one option per hexagram</td></tr>
+<tr><td>Does she love me?</td><td>How can I best nurture my relationship with her?</td><td>you can act on your own part</td></tr>
+<tr><td>When will things get better?</td><td>What helps me through this difficult time?</td><td>the I Ching speaks of how, not when</td></tr>
+<tr><td>What about my life?</td><td>What is the most important thing for me to focus on this year?</td><td>specific enough to recognise in the answer</td></tr></table></div>
+<h3>Try it</h3>
+<p>Type a question and the app checks it against these principles – the same check appears on the Cast screen.</p>
+<div data-diagram="question-check"></div>
+<h3>When not to ask</h3>
+<ul><li><b>When you are very upset.</b> Wait until you are calm – a question asked in panic tends to be answered with your panic.</li>
+<li><b>To test the book</b>, or about trivial things you could simply decide.</li>
+<li><b>Instead of professional advice.</b> For health, legal or money decisions, use the I Ching to reflect on your attitude – alongside a doctor, lawyer or adviser, never instead of them.</li></ul>
+<p class="tip">Write your question down before you cast and keep it with the result – the app does this for you. Weeks later you can see how the answer related to what you asked, which is how you learn to read.</p>`,
+    quiz: [
+      { q: 'Which question follows the principles best?', opts: ['Will I pass the exam?', 'What should I keep in mind as I prepare for the exam?', 'When will I pass the exam?', 'Should I study or go travelling?'], a: 1, ex: 'Open, specific and about your own part.' },
+      { q: 'You are choosing between two job offers. What do you do?', opts: ['Ask “Job A or job B?” once', 'Cast once for each offer', 'Cast until both answers agree', 'Ask about the boss’s opinion'], a: 1, ex: 'One hexagram describes one situation – one cast per option.' },
+      { q: 'Why ask about your own part rather than what someone else thinks?', opts: ['The I Ching cannot read names', 'The advice in the texts is for the person who acts – and you can only change your own actions', 'It is impolite to ask about others', 'Questions about others need yarrow stalks'], a: 1, ex: 'The Image tells the noble one – you – how to act.' },
+      { q: 'You don’t like the answer. What does hexagram 4 advise?', opts: ['Cast again until it improves', 'Ask the first question once and work with the answer', 'Switch from coins to stalks', 'Ask a friend to cast'], a: 1, ex: 'The first question gets an answer; asking again and again gets none.' },
     ] },
 
   { id: 'firstcast', level: 'Foundations', zh: '起卦', title: 'Cast your first hexagram by hand', summary: 'Three coins, a question and a piece of paper – step by step',
@@ -28,7 +65,7 @@ export const LESSONS = [
 <h3>Step by step</h3>
 <ol class="how-to">
 <li><b>Settle.</b> Sit down, breathe calmly for a minute and let everyday thoughts go.</li>
-<li><b>Ask.</b> Write your question down. Open questions work best: “What should I keep in mind about …?” rather than “Will I …, yes or no?”</li>
+<li><b>Ask.</b> Write your question down – open, about one situation and about your own part (see the lesson <a href="#/lesson/asking">How to ask a good question</a>).</li>
 <li><b>Choose heads and tails.</b> Decide which side of your coins counts as heads (yang, worth <b>3</b>) and which as tails (yin, worth <b>2</b>). Keep it the same for the whole cast.</li>
 <li><b>Toss all three coins</b> while you keep the question in mind, and add up the values: the total is always 6, 7, 8 or 9.</li>
 <li><b>Draw the line</b> on your paper: 7 or 9 is a solid line ━━━, 6 or 8 a broken line ━ ━. Mark 9 with ○ and 6 with × – these are <b>changing lines</b>.</li>
@@ -262,21 +299,19 @@ export const LESSONS = [
       { q: 'Which hexagram has three yang lines below three yin lines?', opts: ['12 Standstill', '11 Peace', '63 After Completion', '34 Great Strength'], a: 1, ex: '11 Peace (Earth over Heaven) – the first month of spring.' },
     ] },
 
-  { id: 'practice', level: 'Going deeper', zh: '問', title: 'Asking and reading', summary: 'How to ask a good question and work with an answer',
-    body: `<h3>Asking</h3>
-<ul><li><b>Open questions work best.</b> “What should I keep in mind about the new job?” gives the texts room to speak; “Will I get the job, yes or no?” does not.</li>
-<li><b>One question at a time</b>, and write it down – the app saves it with your reading.</li>
-<li><b>Don’t ask again</b> just because you don’t like the answer. Hexagram 4 says it plainly: the first question gets an answer; asking again and again gets none.</li></ul>
-<h3>Reading</h3>
-<ol><li>Look at the <b>two trigrams</b> and the Image – what picture do they make?</li>
-<li>Read the <b>Judgment</b> for the overall time.</li>
-<li>Read the <b>changing lines</b> – especially the main one.</li>
-<li>Look at the <b>relating hexagram</b> for the direction.</li>
-<li>Write down your first thoughts in the <b>journal</b>, and come back after a week or a month: often the meaning only becomes clear later.</li></ol>
+  { id: 'practice', level: 'Going deeper', zh: '讀', title: 'Reading your hexagram', summary: 'A step-by-step method for working with an answer',
+    body: `<p>You have asked a clear question (see <a href="#/lesson/asking">How to ask a good question</a>) and cast a hexagram. Now read it in this order – from the big picture to the details:</p>
+<ol class="how-to"><li><b>Re-read your question.</b> Everything that follows is an answer to it.</li>
+<li><b>Look at the two trigrams</b> and the Image – what picture do they make, and how does it relate to your situation?</li>
+<li><b>Read the Judgment</b> for the overall character of the time.</li>
+<li><b>Read the changing lines</b> – especially the main one the app marks. They point to the specific part of the situation that is moving.</li>
+<li><b>Look at the relating hexagram</b> for the direction things are heading.</li>
+<li><b>Ask yourself what the advice means in practice:</b> what would “perseverance”, “retreat” or “seeing the great person” look like in your life this week?</li>
+<li><b>Write down your first thoughts</b> in the journal, and come back after a week or a month: often the meaning only becomes clear later.</li></ol>
 <p class="note">The I Ching describes situations and attitudes. It doesn’t decide for you – you remain responsible for your choices.</p>`,
     quiz: [
-      { q: 'Which question is best suited for the I Ching?', opts: ['Will it rain tomorrow?', 'What should I keep in mind in this conflict?', 'Yes or no: will I win?', 'What is 7 × 8?'], a: 1, ex: 'Open questions about a situation work best.' },
-      { q: 'What does hexagram 4 say about asking again?', opts: ['Ask three times to be sure', 'The first question gets an answer; repeated asking gets none', 'Always ask twice', 'Ask only at night'], a: 1, ex: 'Youthful Folly: repeated asking is disrespectful.' },
+      { q: 'What should you do first when reading a hexagram?', opts: ['Read the relating hexagram', 'Re-read your question', 'Count the yin lines', 'Look up the number'], a: 1, ex: 'The whole reading is an answer to your question.' },
+      { q: 'What do the changing lines point to?', opts: ['The past only', 'The specific part of the situation that is moving', 'Mistakes in the cast', 'Nothing important'], a: 1, ex: 'Changing lines show where the situation is in motion.' },
       { q: 'Why keep a journal of readings?', opts: ['The app requires it', 'The meaning often becomes clear later', 'To share with others', 'To repeat the reading'], a: 1, ex: 'Looking back helps you learn how the texts speak to your life.' },
     ] },
 ];

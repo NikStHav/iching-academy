@@ -4,6 +4,10 @@ import { tossCoins, randomSource, primaryOf, relatingOf, nuclearOf, inverseOf, o
 import { TEXTS } from './texts.js';
 import { linesSvg, trigramSvg, hexSvg } from './figures.js';
 import { t } from './i18n.js';
+import { checkQuestion } from './question.js';
+
+/** Hints from the question coach as HTML (used in the lesson and on the Cast screen). */
+export const hintsHtml = (q) => checkQuestion(q).map((h) => `<p class="q-hint ${h.level}">${h.level === 'ok' ? '✓' : '💡'} ${t(h.text)}</p>`).join('');
 
 const hexLink = (n, w = 56, extra = '') => `<a class="hexlink" href="#/hex/${n}">${hexSvg(n, { w })}<span><b>${n}</b> ${HEXAGRAMS[n].name}${extra}</span></a>`;
 const triCard = (k) => { const x = TRIGRAM_BY_KEY[k];
@@ -53,6 +57,7 @@ const RENDER = {
     <div class="dg-cap">${hexLink(nuclearOf(n), 54)}<span class="small muted">${t('nuclear')} 互</span></div>
     <div class="dg-cap">${hexLink(inverseOf(n), 54)}<span class="small muted">${t('inverse')} 綜</span></div>
     <div class="dg-cap">${hexLink(oppositeOf(n), 54)}<span class="small muted">${t('opposite')} 錯</span></div></div>`; },
+  'question-check': () => `<div class="q-check"><textarea rows="2" maxlength="300" data-qc placeholder="${t('e.g. Will I get the job?')}"></textarea><div data-out></div></div>`,
   sovereign: () => `<div class="sovereign">${SOVEREIGN.map((n, i) => `<a href="#/hex/${n}" class="sov">${hexSvg(n, { w: 40 })}<b>${n}</b><span>${t(SOVEREIGN_MONTHS[i])}</span></a>`).join('')}</div>`,
 };
 
@@ -68,6 +73,7 @@ export function renderDiagrams(root, { onTrigram } = {}) {
       el.querySelector('[data-bagua]').innerHTML = baguaSvg(b.dataset.arr === 'e' ? EARLIER_HEAVEN : LATER_HEAVEN); });
     if (name === 'builder') bindBuilder(el);
     if (name === 'coins') bindCoins(el);
+    if (name === 'question-check') el.querySelector('[data-qc]').addEventListener('input', (e) => { el.querySelector('[data-out]').innerHTML = hintsHtml(e.target.value); });
   });
   root.addEventListener('click', (e) => { const x = e.target.closest('[data-tri]'); if (x && onTrigram && root.contains(x)) onTrigram(x.dataset.tri); });
 }

@@ -5,11 +5,12 @@ An offline app for Android and iPhone for learning the **I Ching (易經, Book o
 
 ## Features
 
-- **Learn**: 15 lessons with interactive pictures and a short quiz each, from the basics to deeper reading:
-  what the I Ching is, yin and yang lines, the eight trigrams, the trigram family and the Earlier/Later Heaven
+- **Learn**: 17 lessons with interactive pictures and a short quiz each, from the basics to deeper reading:
+  what the I Ching is, how to ask a good question (five principles and the reasoning behind them), casting your
+  first hexagram by hand, yin and yang lines, the eight trigrams, the trigram family and the Earlier/Later Heaven
   arrangements, building hexagrams, the King Wen sequence and its pairs, Judgment and Image, the six line positions,
   casting with coins, the yarrow-stalk method, changing lines and the relating hexagram, nuclear/inverse/opposite
-  hexagrams, the twelve sovereign hexagrams, and how to ask and read.
+  hexagrams, the twelve sovereign hexagrams, and a step-by-step reading method.
 - **Cast**: three coins (animated), yarrow stalks (a real simulation of the 49-stalk method, round by round) or
   "enter my own" for people who cast with physical coins or stalks. An optional question is saved with the reading.
 - **Reading**: primary and relating hexagram with the changing lines marked, the main text picked with
@@ -103,7 +104,7 @@ service worker so it works offline. Publish with Settings → Pages → Source *
 - **Short description (80 chars):** Learn the I Ching: trigrams, all 64 hexagrams, casting, readings and quizzes.
 - **Description:**
   Learn the I Ching (易經), the 3,000-year-old Book of Changes, step by step – and use it.
-  • 15 lessons with interactive pictures: yin and yang, the eight trigrams, the Bagua, the 64 hexagrams, line
+  • 17 lessons with interactive pictures: how to ask a good question, casting by hand, yin and yang, the eight trigrams, the Bagua, the 64 hexagrams, line
   positions, changing lines and hidden hexagrams
   • Cast a hexagram with three coins or the classic yarrow-stalk method – or enter your own cast
   • Clear readings: the app shows which text matters most, following the traditional rules

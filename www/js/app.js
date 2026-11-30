@@ -5,7 +5,8 @@ import { TEXTS, lineText } from './texts.js';
 import { LESSONS, LEVELS } from './lessons.js';
 import { CATEGORIES, makeRound } from './quiz.js';
 import { linesSvg, trigramSvg, hexSvg, figHtml } from './figures.js';
-import { renderDiagrams } from './diagrams.js';
+import { renderDiagrams, hintsHtml } from './diagrams.js';
+import { PATTERNS, EXAMPLES } from './question.js';
 import { t, lang, LOCALE } from './i18n.js';
 import { plugin } from './cap.js';
 import { BUILD, WEB_BUILD } from './build-flags.js';
@@ -224,7 +225,8 @@ const routes = {
     let m = METHODS[state.settings.method] ? state.settings.method : 'coins';
     view.innerHTML = `<div class="card"><h2 style="margin-top:0">${t('Ask the I Ching')}</h2>
       <label for="q">${t('Your question (optional)')}</label><textarea id="q" rows="3" maxlength="300" placeholder="${t('e.g. What should I keep in mind about …?')}"></textarea>
-      <p class="help">${t('Open questions work best. Take a moment to settle your mind before you start.')}</p>
+      <div id="q-hints"><p class="help">${t('Open, about one situation, and about your own part. Take a moment to settle your mind before you start.')}</p></div>
+      <p class="small"><button type="button" class="linklike" id="q-help">💡 ${t('Help with my question')}</button> · <a href="#/lesson/asking">${t('Why it matters')}</a></p>
       <label>${t('Who casts?')}</label><div class="seg" id="caster"><button type="button" data-c="self">✋ ${t('I cast myself')}</button><button type="button" data-c="app">📱 ${t('The app casts')}</button></div>
       <label>${t('Method')}</label><div class="chips" id="method"></div>
       <p class="help" id="m-help"></p>
@@ -243,6 +245,23 @@ const routes = {
       m = b.dataset.c === 'self' ? (state.settings.lastSelf || 'self-coins') : (state.settings.lastApp || 'coins'); draw(); });
     $('#method').addEventListener('click', (e) => { const b = e.target.closest('[data-m]'); if (!b) return; m = b.dataset.m;
       state.settings[METHODS[m].caster === 'self' ? 'lastSelf' : 'lastApp'] = m; draw(); });
+    let hintTimer;
+    $('#q').addEventListener('input', (e) => { clearTimeout(hintTimer); hintTimer = setTimeout(() => {
+      const h = $('#q-hints'); if (h) h.innerHTML = e.target.value.trim() ? hintsHtml(e.target.value) : ''; }, 350); });
+    $('#q-help').addEventListener('click', () => {
+      openSheet(`<h2 style="margin-top:0">${t('Asking a good question')}</h2>
+        <ul class="small"><li>${t('<b>Open:</b> ask “what” or “how”, not yes/no – the answer is a picture, not a verdict.')}</li>
+        <li>${t('<b>Your part:</b> ask about what you can do, not what others think.')}</li>
+        <li>${t('<b>One situation:</b> two options? Cast once for each.')}</li>
+        <li>${t('<b>Specific and sincere:</b> name the real situation.')}</li>
+        <li>${t('<b>Once:</b> work with the answer instead of asking again.')}</li></ul>
+        <h3>${t('Patterns')}</h3><div class="chips">${PATTERNS.map((x) => `<button class="chip-btn" data-ex="${esc(t(x))}">${esc(t(x))}</button>`).join('')}</div>
+        ${EXAMPLES.map((g) => `<h3>${t(g.topic)}</h3><div class="ex-list">${g.items.map((x) => `<button class="ex-btn" data-ex="${esc(t(x))}">${esc(t(x))}</button>`).join('')}</div>`).join('')}
+        <p class="small"><a href="#/lesson/asking">${t('Lesson: How to ask a good question')} ›</a></p>`);
+      $('#sheet-body').querySelectorAll('[data-ex]').forEach((b) => b.addEventListener('click', () => {
+        const q = $('#q'); q.value = b.dataset.ex.replace('…', '').replace(/\s+\?$/, ' ').trimStart(); closeSheet(); q.focus();
+        q.setSelectionRange(q.value.length, q.value.length); q.dispatchEvent(new Event('input')); }));
+    });
     $('#start').addEventListener('click', () => { castState = { method: m, question: $('#q').value, values: [] }; go('#/cast/go'); });
   },
 

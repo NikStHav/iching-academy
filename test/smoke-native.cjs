@@ -13,7 +13,7 @@ const server = http.createServer((req, res) => {
   res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream' });
   fs.createReadStream(file).pipe(res);
 });
-const LESSONS = ['intro', 'firstcast', 'lines', 'trigrams1', 'trigrams2', 'family', 'hexagrams', 'sequence', 'texts', 'positions', 'coins', 'yarrow', 'changing', 'hidden', 'seasons', 'practice'];
+const LESSONS = ['intro', 'asking', 'firstcast', 'lines', 'trigrams1', 'trigrams2', 'family', 'hexagrams', 'sequence', 'texts', 'positions', 'coins', 'yarrow', 'changing', 'hidden', 'seasons', 'practice'];
 
 (async () => {
   await new Promise((r) => server.listen(0, r));
@@ -39,6 +39,13 @@ const LESSONS = ['intro', 'firstcast', 'lines', 'trigrams1', 'trigrams2', 'famil
       const text = (await page.locator('#view').innerText()).trim();
       if (text.length < 40) { failed = true; console.error(`✗ ${platform} ${route}: screen is blank`); }
     }
+    // The question coach reacts to a yes/no question and the help sheet inserts an example.
+    await page.goto(base + '#/cast'); await page.fill('#q', 'Will I get the job?'); await page.waitForTimeout(500);
+    if (!(await page.locator('#q-hints .q-hint.warn').count())) { failed = true; console.error(`✗ ${platform}: question coach did not react`); }
+    await page.click('#q-help'); await page.locator('.ex-btn').first().click();
+    if (!(await page.inputValue('#q')).startsWith('What')) { failed = true; console.error(`✗ ${platform}: example question not inserted`); }
+    await page.goto(base + '#/lesson/asking'); await page.fill('[data-qc]', 'Does she love me?');
+    if (!(await page.locator('[data-diagram="question-check"] .q-hint').count())) { failed = true; console.error(`✗ ${platform}: lesson question check did not react`); }
     // A full cast with each method ends on the reading screen.
     for (const m of ['coins', 'yarrow', 'self-coins', 'self-yarrow', 'self-marbles', 'manual']) {
       await page.goto(base + `#/cast/${m}`); await page.waitForTimeout(100);
