@@ -117,6 +117,16 @@ uploads to TestFlight once `APPSTORE_API_PRIVATE_KEY`, `APPSTORE_API_KEY_ID`, `A
 service worker so it works offline. Publish with Settings → Pages → Source **GitHub Actions**, then run the workflow
 *I Ching Academy (Website)*. Before publishing, `node tools/check-release.cjs` must pass.
 
+## Search engines (SEO)
+
+`tools/build-seo.mjs` runs as part of `npm run build:web` and generates, from the app's own data:
+the landing page, `/hexagrams/`, one page per hexagram (`/hexagram/24-return/`), one per trigram (`/trigram/kan/`),
+the 7 free lessons as guides (`/guide/…`), `sitemap.xml` and `robots.txt`, with titles, descriptions, canonical URLs,
+share previews (`docs/og.png`) and structured data (app, FAQ, articles, breadcrumbs). The pages only show free content
+(summary, keywords, trigrams, Judgment); `test/seo.test.mjs` fails if an Image or line text ever appears there.
+After the domain is live: add it to Google Search Console (DNS TXT record) and submit `https://ichingacademy.app/sitemap.xml`.
+App store texts (name, subtitle, keywords, description) are in `STORE_LISTING.md`.
+
 ## Store listing (draft)
 
 - **Name:** I Ching Academy – Book of Changes

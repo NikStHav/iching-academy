@@ -55,4 +55,6 @@ self.addEventListener('fetch', (e) => {
   }).catch(() => (r.mode === 'navigate' ? caches.match('index.html') : Response.error()))));
 });
 `);
+// Search-engine pages (hexagrams, trigrams, guides, sitemap) generated from the app's data; also the landing page.
+require('child_process').execFileSync(process.execPath, [path.join(__dirname, 'build-seo.mjs'), out], { stdio: 'inherit' });
 console.log(`Website built in ${path.relative(root, out)} (${files.length} app files, cache ${version})`);
