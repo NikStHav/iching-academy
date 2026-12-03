@@ -5,6 +5,7 @@ export const PUBLISHER = {
   city: '64297 Darmstadt',
   country: 'Deutschland / Germany',
   director: 'Nikolaus Stangenberg-Haverkamp',
+  seat: 'Bad Homburg v. d. Höhe', // registered seat (Sitz der Gesellschaft) – differs from the business address
   register: 'Amtsgericht Bad Homburg v. d. Höhe, HRB 15492', // the seat stays Bad Homburg, so court and number stay the same after the address change
   email: 'support@baziacademy.app', // TODO: switch to an I Ching Academy address once the domain exists
   phone: '',   // optional
