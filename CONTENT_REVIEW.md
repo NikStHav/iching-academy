@@ -12,9 +12,11 @@ reading rules, the Kua number and Plum Blossom follow fixed rules and are tested
 
 - [ ] Check the 64 hexagram structures (lines, trigrams, King Wen number, names) against a second published table in
       a test, so the data can't drift.
-- [ ] A test that the yarrow simulation gives the classical probabilities (old yin 1/16, young yang 5/16, young yin
-      7/16, old yang 3/16) over many casts, and the coins 1/8, 3/8, 3/8, 1/8.
-- [ ] Kua numbers for a table of published examples, including births on the day of Li Chun.
+- [x] A test that the yarrow simulation gives the classical probabilities (old yin 1/16, young yang 5/16, young yin
+      7/16, old yang 3/16) over many casts, and the coins 1/8, 3/8, 3/8, 1/8 (`test/iching.test.mjs`; a real random
+      split of the stalks gives these only approximately, so the yarrow tolerance is ±3 %).
+- [x] Kua numbers for a table of published examples, including births before and on the day of Li Chun
+      (`test/fengshui.test.mjs`; the Eight Mansions are also checked against the classic table for every Kua number).
 
 ## 2. Two sources for every claim
 
@@ -29,6 +31,13 @@ confirm while writing the list:
   for comparison only (not to copy from)
 
 Order of work: the summaries and Judgments of all 64 (free, read most), then Image and line texts, then lessons 8–21.
+
+### Wording review (done 3 Dec 2026)
+
+All 64 hexagrams were read through once: every line text still close to the Wilhelm/Baynes English edition was
+rewritten in the app's own words (most of 17–44, several in 1–16 and 49–64, and the Judgments of 4, 20, 35, 43, 44),
+obscure lines were made clearer for beginners (e.g. 12.5, 14.4, 20.3/20.5), and the traditional meaning of each line
+was kept. The two-source check per hexagram (`SOURCES.md`) is still to do.
 
 ## 3. Disagreements are shown, not hidden
 
