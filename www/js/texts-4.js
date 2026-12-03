@@ -30,7 +30,7 @@ export const TEXTS_4 = {
     image: 'Thunder rolling again and again. So the noble one, shaken, puts their life in order and looks honestly at themself.',
     lines: [
       'The shock comes and you cry out – afterwards you laugh with relief. Good fortune.',
-      'The shock brings danger and you lose what you own; you flee into the high hills. Do not chase after it – within seven days it returns.',
+      'The shock brings danger and you lose your valuables; you escape to higher ground. Don’t go after them – after a week they come back to you.',
       'The shock leaves you dazed. Let it move you to act, and no harm follows.',
       'The shock gets stuck in the mud. Energy without direction goes nowhere.',
       'Shocks come and go and keep you on edge. Danger, but nothing essential is lost – keep attending to your tasks.',
@@ -150,7 +150,7 @@ export const TEXTS_4 = {
     image: 'Wind moving across the lake stirs its depths. So the noble one weighs cases carefully and is slow to condemn.',
     lines: [
       'Being ready within yourself brings good fortune. Secret side plans bring unrest.',
-      'A crane calls from the shadows and its young answer. “I have a fine cup – let us share it.” Genuine feeling finds its echo.',
+      'A crane calls out from the shade, and its young call back. “I have good wine – come, let us drink together.” Genuine feeling always finds its echo.',
       'Finding a partner, you depend on them: one moment drumming, the next stopping, now crying, now singing. Your mood rests on someone else.',
       'The moon is almost full; one horse of the pair goes its own way. Letting go of a bond is no mistake.',
       'A sincerity that holds people together. No blame.',
@@ -174,7 +174,7 @@ export const TEXTS_4 = {
     image: 'Water above fire: the kettle is boiling, the balance is fragile. So the noble one thinks ahead about what could go wrong and prepares.',
     lines: [
       'Braking the wheels, the fox wets its tail. Holding back a little at the start – no blame.',
-      'The woman loses the screen of her carriage. Do not go looking for it: within seven days it comes back.',
+      'A woman loses the curtain that shields her carriage. Don’t search for it – after a week it turns up again.',
       'A long campaign against a distant land takes three years. It cannot be left to small-minded people.',
       'Fine clothes wear thin. Keep watch all day long.',
       'A modest, sincere offering counts for more than a lavish one made for show.',
