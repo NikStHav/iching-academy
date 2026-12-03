@@ -46,8 +46,9 @@ An offline app for Android and iPhone for learning the **I Ching (易經, Book o
 
 The hexagram texts (`www/js/texts-1.js` … `texts-4.js`) are plain-language renderings written for this app, based on
 the traditional meanings of the Zhou Yi and its commentaries. They are deliberately **not** a copy of any modern
-translation (the Wilhelm/Baynes English edition is still under copyright). Please have them proofread by someone who
-knows the I Ching well before the first store release.
+translation (the Wilhelm/Baynes English edition is still under copyright). There is no external proofreader: the texts
+are checked with two sources per meaning, disagreements shown openly, an in-app "Report an error" link and a wording
+check list. See **[CONTENT_REVIEW.md](CONTENT_REVIEW.md)**.
 
 ## Tech
 
@@ -147,4 +148,4 @@ App store texts (name, subtitle, keywords, description) are in `STORE_LISTING.md
 
 - Support email: `www/js/publisher.js` and `docs/*.html` use `support@baziacademy.app` until an I Ching Academy
   address exists.
-- Proofread the hexagram texts; translate the app into German and Spanish.
+- Check the hexagram texts as in [CONTENT_REVIEW.md](CONTENT_REVIEW.md); translate the app into German and Spanish.
