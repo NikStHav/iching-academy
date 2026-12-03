@@ -47,8 +47,8 @@ An offline app for Android and iPhone for learning the **I Ching (易經, Book o
 The hexagram texts (`www/js/texts-1.js` … `texts-4.js`) are plain-language renderings written for this app, based on
 the traditional meanings of the Zhou Yi and its commentaries. They are deliberately **not** a copy of any modern
 translation (the Wilhelm/Baynes English edition is still under copyright). There is no external proofreader: the texts
-are checked with two sources per meaning, disagreements shown openly, an in-app "Report an error" link and a wording
-check list. See **[CONTENT_REVIEW.md](CONTENT_REVIEW.md)**.
+are checked with tests, two sources per meaning, disagreements between traditions shown openly, an "About the sources"
+page and a wording check list. See **[CONTENT_REVIEW.md](CONTENT_REVIEW.md)**.
 
 ## Tech
 

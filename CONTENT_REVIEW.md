@@ -1,6 +1,6 @@
 # Content review – how I Ching Academy's content is checked
 
-There is no external proofreader for the hexagram texts. They are checked in four ways instead. The same approach is
+There is no external proofreader for the hexagram texts. They are checked in four ways instead, none of which depends on outside opinions. The same approach is
 used in [BaZi Academy](https://github.com/NikStHav/bazi-academy) and
 [Feng Shui Academy](https://github.com/NikStHav/feng-shui-academy).
 
@@ -41,13 +41,27 @@ readings say it clearly:
 - [ ] the Lo Shu birth grid is a modern numerology practice (already marked)
 - [ ] the Bagua map: compass method used; mention the "front door" (BTB) method and why it is not used
 
-## 4. The public is the proofreader
+## 4. Say which school, up front – and keep emails to a minimum
 
-- [ ] A **"Report an error"** link on every hexagram page, every lesson and every reading: an email to the support
-      address with the hexagram, line or lesson and the app version filled in (built like `supportMailto()` in
-      `www/js/app.js`).
-- [ ] Reports go into `docs/errata.md` (date, where, what, fixed in version). Fix in the next version.
-- [ ] Ask for corrections on the website ("Found something wrong? Tell us.").
+Other practitioners will often disagree because they follow another lineage, not because the app is wrong. So the
+app answers that question before anyone writes:
+
+- [ ] An **"About the sources"** page (Learn → About this course, and on the website): which school the app follows, the sources from `SOURCES.md`, and one
+      sentence: "Other lineages teach some points differently; the lessons name the main differences."
+- [ ] Each disputed point (§3) says in the lesson itself which view the app uses and that others exist.
+- There is **no "Report an error" link** and no call for corrections. The support address stays where it is (the
+  stores require one).
+- An email is acted on only if it shows a **factual error**: a typo, a wrong character or pinyin, a wrong number, a
+  calculation that differs from a published table. Those are fixed in the next version, collected in batches.
+- Everything else (another lineage, a personal view) gets the standard reply below, or none.
+
+Standard reply (EN): *Thank you for writing. The app follows the Zhou Yi with Zhu Xi's reading rules; its sources are listed under "About the
+sources". Other lineages teach some points differently, and the app names the main differences. We correct factual
+errors, but we don't change the school the app follows.*
+
+Standard reply (DE): *Danke für Ihre Nachricht. Die App folgt dem Zhou Yi mit den Leseregeln von Zhu Xi; ihre Quellen stehen unter „Über die
+Quellen". Andere Linien lehren manche Punkte anders, die App nennt die wichtigsten Unterschiede. Sachliche Fehler
+korrigieren wir, die Schule, der die App folgt, ändern wir nicht.*
 
 ## Wording check list
 
